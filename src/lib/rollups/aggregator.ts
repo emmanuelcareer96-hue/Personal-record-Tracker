@@ -1,4 +1,6 @@
 import { EnrichedRecord, DayMetrics } from "@/types/records";
+import { format, parseISO } from "date-fns";
+import { toZonedTime } from "date-fns-tz";
 
 export interface PeriodSummaryMetrics extends DayMetrics {
   records_count: number;
@@ -128,7 +130,8 @@ export function aggregateRecords(records: EnrichedRecord[]): PeriodSummaryMetric
  */
 export function buildDailyHeatmapBreakdown(
   records: EnrichedRecord[],
-  days: string[]
+  days: string[],
+  timezone: string = "UTC"
 ): { [dateStr: string]: { records_count: number; intensity: number; average_mood: number | null } } {
   const result: { [dateStr: string]: { records_count: number; intensity: number; average_mood: number | null } } = {};
 
@@ -137,10 +140,15 @@ export function buildDailyHeatmapBreakdown(
     result[day] = { records_count: 0, intensity: 0, average_mood: null };
   });
 
-  // Map records to local dates
+  // Map records to local dates in user timezone
   records.forEach((r) => {
     if (r.deleted_at) return;
-    const dateKey = r.occurred_at.substring(0, 10);
+    let dateKey: string;
+    try {
+      dateKey = format(toZonedTime(parseISO(r.occurred_at), timezone), "yyyy-MM-dd");
+    } catch {
+      dateKey = r.occurred_at.substring(0, 10);
+    }
     if (result[dateKey]) {
       result[dateKey].records_count += 1;
 

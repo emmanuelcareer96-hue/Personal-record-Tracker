@@ -239,4 +239,47 @@ describe("Rollup Aggregator Engine & Idempotency", () => {
     // Net cashflow diff: 424.75 - 200 = 224.75
     expect(currentWeekMetrics.money.net - prevWeekMetrics.money.net).toBe(224.75);
   });
+
+  it("ensures week and month UTC boundaries use clean [start, end) intervals without 23:59:59.999 clipping (BUG-10)", () => {
+    const weekBounds = getWeekBounds("2026-11-06", 1, "America/New_York");
+    // Start of week: Monday Nov 2 at 00:00:00 NY = 2026-11-02T05:00:00.000Z
+    expect(weekBounds.startUtc).toBe("2026-11-02T05:00:00.000Z");
+    // End of week: Monday Nov 9 at 00:00:00 NY = 2026-11-09T05:00:00.000Z
+    expect(weekBounds.endUtc).toBe("2026-11-09T05:00:00.000Z");
+
+    const monthBounds = getMonthBounds("2026-11-15", "UTC");
+    expect(monthBounds.startUtc).toBe("2026-11-01T00:00:00.000Z");
+    // End of month: Dec 1 at 00:00:00 UTC
+    expect(monthBounds.endUtc).toBe("2026-12-01T00:00:00.000Z");
+  });
+
+  it("maps records to the correct local calendar day when user is in a non-UTC timezone (BUG-14)", () => {
+    // Record at 2026-11-06 23:30 UTC is 2026-11-07 08:30 in Tokyo (+9)
+    const lateUtcRecord: EnrichedRecord = {
+      id: "rec-tokyo-1",
+      user_id: "user-123",
+      type: "task",
+      category_id: null,
+      occurred_at: "2026-11-06T23:30:00.000Z",
+      title: "Late task",
+      numeric_value: null,
+      unit: null,
+      status: "done",
+      payload: {},
+      deleted_at: null,
+      created_at: "2026-11-06T23:30:00.000Z",
+      updated_at: "2026-11-06T23:30:00.000Z",
+    };
+
+    const days = ["2026-11-06", "2026-11-07"];
+    // In UTC, it belongs to 2026-11-06
+    const utcBreakdown = buildDailyHeatmapBreakdown([lateUtcRecord], days, "UTC");
+    expect(utcBreakdown["2026-11-06"].records_count).toBe(1);
+    expect(utcBreakdown["2026-11-07"].records_count).toBe(0);
+
+    // In Asia/Tokyo, it belongs to 2026-11-07
+    const tokyoBreakdown = buildDailyHeatmapBreakdown([lateUtcRecord], days, "Asia/Tokyo");
+    expect(tokyoBreakdown["2026-11-06"].records_count).toBe(0);
+    expect(tokyoBreakdown["2026-11-07"].records_count).toBe(1);
+  });
 });

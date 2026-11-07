@@ -7,6 +7,7 @@ import {
   endOfMonth,
   eachDayOfInterval,
   getDaysInMonth,
+  addDays,
 } from "date-fns";
 import { toZonedTime, fromZonedTime } from "date-fns-tz";
 import { getUtcBoundsForLocalDate } from "@/lib/utils/dates";
@@ -38,12 +39,9 @@ export function getWeekBounds(
   const periodEnd = format(endDay, "yyyy-MM-dd");
 
   const startUtcObj = fromZonedTime(parseISO(`${periodStart}T00:00:00`), timezone);
-  // End of week: next day at 00:00:00 in local tz
-  const nextDay = format(parseISO(`${periodEnd}T00:00:00`), "yyyy-MM-dd");
-  const endUtcObj = fromZonedTime(
-    parseISO(`${format(endOfWeek(localDate, { weekStartsOn }), "yyyy-MM-dd")}T23:59:59.999`),
-    timezone
-  );
+  // End of week: next day at 00:00:00 in local tz for clean [start, end) interval
+  const nextDay = addDays(endDay, 1);
+  const endUtcObj = fromZonedTime(parseISO(`${format(nextDay, "yyyy-MM-dd")}T00:00:00`), timezone);
 
   return {
     periodType: "week",
@@ -69,7 +67,9 @@ export function getMonthBounds(
   const periodEnd = format(endDay, "yyyy-MM-dd");
 
   const startUtcObj = fromZonedTime(parseISO(`${periodStart}T00:00:00`), timezone);
-  const endUtcObj = fromZonedTime(parseISO(`${periodEnd}T23:59:59.999`), timezone);
+  // End of month: next day at 00:00:00 in local tz for clean [start, end) interval
+  const nextDay = addDays(endDay, 1);
+  const endUtcObj = fromZonedTime(parseISO(`${format(nextDay, "yyyy-MM-dd")}T00:00:00`), timezone);
 
   return {
     periodType: "month",
