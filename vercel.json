@@ -1,0 +1,16 @@
+{
+  "crons": [
+    {
+      "path": "/api/cron/rollups",
+      "schedule": "5 0 * * *"
+    },
+    {
+      "path": "/api/cron/digest?period=week",
+      "schedule": "0 8 * * 1"
+    },
+    {
+      "path": "/api/cron/digest?period=month",
+      "schedule": "0 8 1 * *"
+    }
+  ]
+}

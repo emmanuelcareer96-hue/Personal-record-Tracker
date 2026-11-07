@@ -1,0 +1,38 @@
+import { redirect } from "next/navigation";
+import { createClient } from "@/lib/supabase/server";
+import { getUserProfile } from "@/lib/services/records";
+import { CategoryManager } from "@/components/settings/category-manager";
+import { ProfileSettingsForm } from "@/components/settings/profile-settings-form";
+import { RecurringRulesManager } from "@/components/settings/recurring-rules-manager";
+
+export default async function SettingsPage() {
+  const supabase = await createClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+
+  if (!user) {
+    redirect("/login");
+  }
+
+  const profile = await getUserProfile(user.id);
+
+  return (
+    <div className="space-y-6">
+      <div>
+        <h2 className="text-xl font-bold tracking-tight text-foreground">
+          Settings & Configuration
+        </h2>
+        <p className="text-xs text-muted-foreground mt-0.5">
+          Manage your custom categories, automated recurring rules, timezone, currency, and notifications.
+        </p>
+      </div>
+
+      <CategoryManager />
+
+      <RecurringRulesManager />
+
+      <ProfileSettingsForm initialProfile={profile} />
+    </div>
+  );
+}
