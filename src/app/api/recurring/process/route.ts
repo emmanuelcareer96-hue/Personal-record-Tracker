@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createServerClient } from "@/lib/supabase/server";
 import { processDueRecurringRules } from "@/lib/recurring/engine";
+import { verifyCronAuthorization } from "@/lib/security/cron-auth";
 
 /**
  * POST /api/recurring/process
@@ -12,10 +13,8 @@ export async function POST(req: NextRequest) {
     data: { user },
   } = await supabase.auth.getUser();
 
-  // Allow either authenticated user or cron secret
-  const authHeader = req.headers.get("authorization");
-  const cronSecret = process.env.CRON_SECRET;
-  const isCron = cronSecret && authHeader?.replace("Bearer ", "") === cronSecret;
+  // Allow either authenticated user or valid constant-time cron secret
+  const isCron = verifyCronAuthorization(req);
 
   if (!user && !isCron) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });

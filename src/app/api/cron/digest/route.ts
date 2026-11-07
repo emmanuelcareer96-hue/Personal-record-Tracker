@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { dispatchScheduledDigests } from "@/lib/email/service";
+import { verifyCronAuthorization } from "@/lib/security/cron-auth";
 
 /**
  * Scheduled Cron job to dispatch weekly or monthly email digests
@@ -16,12 +17,7 @@ export async function POST(req: NextRequest) {
 }
 
 async function handleDigestCron(req: NextRequest) {
-  const authHeader = req.headers.get("authorization");
-  const cronSecret = process.env.CRON_SECRET;
-
-  const providedSecret = authHeader?.replace("Bearer ", "") || req.nextUrl.searchParams.get("secret");
-
-  if (!cronSecret || providedSecret !== cronSecret) {
+  if (!verifyCronAuthorization(req)) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 
