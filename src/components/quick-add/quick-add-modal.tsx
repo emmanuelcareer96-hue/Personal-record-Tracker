@@ -58,6 +58,69 @@ export function QuickAddModal({
   const [journalMood, setJournalMood] = React.useState<1 | 2 | 3 | 4 | 5 | null>(4);
   const [journalBody, setJournalBody] = React.useState("");
 
+  const DRAFT_KEY = "personal_records_quick_add_draft";
+
+  // Restore draft on open
+  React.useEffect(() => {
+    if (!isOpen) return;
+    try {
+      const saved = localStorage.getItem(DRAFT_KEY);
+      if (saved) {
+        const d = JSON.parse(saved);
+        if (d.activeTab) setActiveTab(d.activeTab);
+        if (d.title) setTitle(d.title);
+        if (d.categoryId) setCategoryId(d.categoryId);
+        if (d.priority) setPriority(d.priority);
+        if (d.durationMinutes) setDurationMinutes(d.durationMinutes);
+        if (d.transactionType) setTransactionType(d.transactionType);
+        if (d.amount) setAmount(d.amount);
+        if (d.moneyNote) setMoneyNote(d.moneyNote);
+        if (d.journalMood) setJournalMood(d.journalMood);
+        if (d.journalBody) setJournalBody(d.journalBody);
+      }
+    } catch {
+      // Ignore storage errors
+    }
+  }, [isOpen]);
+
+  // Save draft on edit
+  React.useEffect(() => {
+    if (!isOpen) return;
+    try {
+      if (title || amount || moneyNote || journalBody) {
+        localStorage.setItem(
+          DRAFT_KEY,
+          JSON.stringify({
+            activeTab,
+            title,
+            categoryId,
+            priority,
+            durationMinutes,
+            transactionType,
+            amount,
+            moneyNote,
+            journalMood,
+            journalBody,
+          })
+        );
+      }
+    } catch {
+      // Ignore
+    }
+  }, [
+    isOpen,
+    activeTab,
+    title,
+    categoryId,
+    priority,
+    durationMinutes,
+    transactionType,
+    amount,
+    moneyNote,
+    journalMood,
+    journalBody,
+  ]);
+
   // Fetch categories when tab changes
   React.useEffect(() => {
     if (!isOpen) return;
@@ -180,7 +243,12 @@ export function QuickAddModal({
         message: `Logged ${activeTab}: "${title.trim()}"`,
       });
 
-      // Reset form
+      // Reset form and remove draft
+      try {
+        localStorage.removeItem(DRAFT_KEY);
+      } catch {
+        // Ignore
+      }
       setTitle("");
       setAmount("");
       setMoneyNote("");
