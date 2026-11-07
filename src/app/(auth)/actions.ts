@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { cookies } from "next/headers";
 import { createClient } from "@/lib/supabase/server";
+import { sanitizeRedirectPath } from "@/lib/security/redirect";
 import { z } from "zod";
 
 const loginSchema = z.object({
@@ -86,8 +87,9 @@ export async function loginAction(formData: FormData) {
     };
   }
 
+  const safeRedirect = sanitizeRedirectPath(parsed.data.redirectTo, "/today");
   revalidatePath("/", "layout");
-  redirect(parsed.data.redirectTo as string);
+  redirect(safeRedirect);
 }
 
 export async function registerAction(formData: FormData) {
