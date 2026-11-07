@@ -51,8 +51,9 @@ describe("CSV Export Utilities", () => {
           type: "task",
           name: "Engineering",
           color: "#3b82f6",
-          archived: false,
+          is_archived: false,
           created_at: "2026-11-01T00:00:00.000Z",
+          updated_at: "2026-11-01T00:00:00.000Z",
         },
       },
       {

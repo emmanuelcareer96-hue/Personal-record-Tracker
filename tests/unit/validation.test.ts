@@ -100,8 +100,7 @@ describe("Record Payload Validations", () => {
     // Mood outside 1-5 must fail
     expect(() =>
       journalPayloadSchema.parse({
-        // @ts-expect-error test invalid mood
-        mood: 7,
+        mood: 7 as any,
       })
     ).toThrow();
   });
