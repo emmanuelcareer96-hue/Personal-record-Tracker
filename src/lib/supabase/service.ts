@@ -1,6 +1,11 @@
 import { createClient as createSupabaseClient } from "@supabase/supabase-js";
 import { Database } from "@/types/database";
 
+// Ensure server-side compatibility in Node.js 20 where global WebSocket is not available
+if (typeof globalThis !== "undefined" && !(globalThis as any).WebSocket) {
+  (globalThis as any).WebSocket = class {} as any;
+}
+
 let serviceClient: ReturnType<typeof createSupabaseClient<Database>> | null = null;
 
 /**
@@ -9,15 +14,24 @@ let serviceClient: ReturnType<typeof createSupabaseClient<Database>> | null = nu
  * NEVER exposed to the browser.
  */
 export function createServiceClient() {
-  const supabaseUrl =
-    process.env.NEXT_PUBLIC_SUPABASE_URL || "https://mock.supabase.co";
-  const serviceRoleKey =
-    process.env.SUPABASE_SERVICE_ROLE_KEY ||
+  const isProd = process.env.NODE_ENV === "production";
+  const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
+  const serviceRoleKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
+
+  if (isProd && (!supabaseUrl || !serviceRoleKey)) {
+    throw new Error(
+      "Missing critical Supabase configuration: NEXT_PUBLIC_SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY must be defined in production."
+    );
+  }
+
+  const effectiveUrl = supabaseUrl || "https://mock.supabase.co";
+  const effectiveKey =
+    serviceRoleKey ||
     process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY ||
     "mock-service-role-key";
 
   if (!serviceClient) {
-    serviceClient = createSupabaseClient<Database>(supabaseUrl, serviceRoleKey, {
+    serviceClient = createSupabaseClient<Database>(effectiveUrl, effectiveKey, {
       auth: {
         persistSession: false,
         autoRefreshToken: false,
