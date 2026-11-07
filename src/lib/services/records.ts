@@ -218,6 +218,63 @@ export async function getDayRecords(
   return { records: matching, metrics };
 }
 
+export async function getAllRecords(
+  userId: string,
+  options?: {
+    limit?: number;
+    offset?: number;
+    type?: RecordType;
+  }
+): Promise<{ records: EnrichedRecord[]; total: number }> {
+  const limit = options?.limit ?? 100;
+  const offset = options?.offset ?? 0;
+
+  try {
+    const supabase = await createClient();
+    let query = supabase
+      .from("records")
+      .select(
+        `
+        *,
+        category:categories(id, user_id, type, name, color, is_archived, created_at, updated_at)
+      `,
+        { count: "exact" }
+      )
+      .eq("user_id", userId)
+      .is("deleted_at", null)
+      .order("occurred_at", { ascending: false })
+      .range(offset, offset + limit - 1);
+
+    if (options?.type) {
+      query = query.eq("type", options.type);
+    }
+
+    const { data, count, error } = await query;
+    if (!error && data && data.length > 0) {
+      return {
+        records: (data || []) as unknown as EnrichedRecord[],
+        total: count ?? data.length,
+      };
+    }
+  } catch {
+    // Fallback to in-memory store
+  }
+
+  let filtered = inMemoryDemoRecords.filter((r) => !r.deleted_at);
+  if (options?.type) {
+    filtered = filtered.filter((r) => r.type === options.type);
+  }
+
+  const sorted = [...filtered].sort(
+    (a, b) => new Date(b.occurred_at).getTime() - new Date(a.occurred_at).getTime()
+  );
+
+  return {
+    records: sorted.slice(offset, offset + limit),
+    total: sorted.length,
+  };
+}
+
 export function calculateDayMetrics(records: EnrichedRecord[]): DayMetrics {
   const tasks = records.filter((r) => r.type === "task");
   const habits = records.filter((r) => r.type === "habit");

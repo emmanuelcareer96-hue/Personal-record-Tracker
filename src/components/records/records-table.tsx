@@ -27,8 +27,8 @@ export function RecordsTable() {
   const fetchRecords = React.useCallback(async () => {
     setIsLoading(true);
     try {
-      // Query export or fetch direct records
-      const res = await fetch("/api/records?date=" + new Date().toISOString().substring(0, 10));
+      // Query all historical records for user
+      const res = await fetch("/api/records?all=true&limit=200");
       // Also fetch all categories
       const catRes = await fetch("/api/categories");
       const catData = await catRes.json();

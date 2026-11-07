@@ -156,3 +156,17 @@ describe("Timezone Date Boundary Utilities", () => {
     expect(today).toMatch(/^\d{4}-\d{2}-\d{2}$/);
   });
 });
+
+describe("All Records Query Engine", () => {
+  it("queries paginated historical records with limit and offset", async () => {
+    const { getAllRecords } = await import("@/lib/services/records");
+    const result = await getAllRecords("d0000000-0000-0000-0000-000000000001", {
+      limit: 10,
+      offset: 0,
+    });
+    expect(result.records).toBeDefined();
+    expect(Array.isArray(result.records)).toBe(true);
+    expect(result.records.length).toBeLessThanOrEqual(10);
+    expect(result.total).toBeGreaterThan(0);
+  });
+});

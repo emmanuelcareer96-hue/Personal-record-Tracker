@@ -1,7 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
-import { getDayRecords, createNewRecord, getUserProfile } from "@/lib/services/records";
+import { getDayRecords, getAllRecords, createNewRecord, getUserProfile } from "@/lib/services/records";
 import { getTodayDateInTimezone } from "@/lib/utils/dates";
+import { RecordType } from "@/types/records";
 
 export async function GET(request: NextRequest) {
   const supabase = await createClient();
@@ -17,10 +18,24 @@ export async function GET(request: NextRequest) {
   const timezone = profile.timezone || "UTC";
 
   const { searchParams } = new URL(request.url);
-  const dateStr = searchParams.get("date") || getTodayDateInTimezone(timezone);
+  const isAll = searchParams.get("all") === "true";
+  const dateStr = searchParams.get("date");
+  const limit = Math.min(Math.max(parseInt(searchParams.get("limit") || "100", 10), 1), 500);
+  const offset = Math.max(parseInt(searchParams.get("offset") || "0", 10), 0);
+  const typeFilter = searchParams.get("type") as RecordType | null;
 
   try {
-    const result = await getDayRecords(user.id, dateStr, timezone);
+    if (isAll || (!dateStr && searchParams.has("limit"))) {
+      const result = await getAllRecords(user.id, {
+        limit,
+        offset,
+        type: typeFilter || undefined,
+      });
+      return NextResponse.json(result);
+    }
+
+    const targetDate = dateStr || getTodayDateInTimezone(timezone);
+    const result = await getDayRecords(user.id, targetDate, timezone);
     return NextResponse.json(result);
   } catch (error: any) {
     return NextResponse.json({ error: error.message }, { status: 500 });
