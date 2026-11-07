@@ -9,8 +9,7 @@ import {
   getDaysInMonth,
   addDays,
 } from "date-fns";
-import { toZonedTime, fromZonedTime } from "date-fns-tz";
-import { getUtcBoundsForLocalDate } from "@/lib/utils/dates";
+import { fromZonedTime } from "date-fns-tz";
 
 export interface PeriodBounds {
   periodType: "day" | "week" | "month";

@@ -1,6 +1,6 @@
 import { createClient } from "@/lib/supabase/server";
 import { CreateRecordInput, createRecordSchema } from "@/lib/validations/records";
-import { getUtcBoundsForLocalDate, getTodayDateInTimezone } from "@/lib/utils/dates";
+import { getUtcBoundsForLocalDate } from "@/lib/utils/dates";
 import { EnrichedRecord, DayMetrics, Category, RecordType } from "@/types/records";
 import { format, subDays, parseISO } from "date-fns";
 import { toZonedTime } from "date-fns-tz";

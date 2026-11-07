@@ -37,7 +37,7 @@ export async function GET(request: NextRequest) {
       const prevBounds = getWeekBounds(prevWeekDate, weekStartDay, timezone);
 
       // Compute or retrieve current summary
-      let summary = await getOrComputeSummary(
+      const summary = await getOrComputeSummary(
         user.id,
         "week",
         bounds.periodStart,
@@ -48,7 +48,7 @@ export async function GET(request: NextRequest) {
       );
 
       // Compute or retrieve previous summary
-      let prevSummary = await getOrComputeSummary(
+      const prevSummary = await getOrComputeSummary(
         user.id,
         "week",
         prevBounds.periodStart,
