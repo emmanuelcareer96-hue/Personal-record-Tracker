@@ -104,4 +104,16 @@ BEGIN
     END;
 END $$;
 
+-- Test 4.6: User A attempting to associate their record with User B's category must fail RLS WITH CHECK
+DO $$
+BEGIN
+    BEGIN
+        INSERT INTO public.records (user_id, type, category_id, title)
+        VALUES ('00000000-0000-0000-0000-00000000000a'::uuid, 'task', '33333333-3333-3333-3333-333333333333'::uuid, 'Cross tenant category task');
+        RAISE EXCEPTION 'RLS FAILED: User A was able to attach User B category!';
+    EXCEPTION WHEN row_security_active_violation OR check_violation THEN
+        RAISE NOTICE 'SUCCESS: Cross-tenant category association was rejected by RLS!';
+    END;
+END $$;
+
 ROLLBACK;
