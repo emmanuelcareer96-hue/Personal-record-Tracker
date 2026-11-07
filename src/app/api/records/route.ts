@@ -3,6 +3,7 @@ import { createClient } from "@/lib/supabase/server";
 import { getDayRecords, getAllRecords, createNewRecord, getUserProfile } from "@/lib/services/records";
 import { getTodayDateInTimezone } from "@/lib/utils/dates";
 import { RecordType } from "@/types/records";
+import { checkRateLimit } from "@/lib/security/rate-limit";
 
 export async function GET(request: NextRequest) {
   const supabase = await createClient();
@@ -50,6 +51,14 @@ export async function POST(request: NextRequest) {
 
   if (!user) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  }
+
+  const rlResult = checkRateLimit(`records-write:${user.id}`, { windowMs: 60000, maxRequests: 60 });
+  if (!rlResult.success) {
+    return NextResponse.json(
+      { error: "Too many write requests. Please slow down." },
+      { status: 429 }
+    );
   }
 
   const profile = await getUserProfile(user.id);

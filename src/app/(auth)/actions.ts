@@ -29,6 +29,7 @@ const forgotPasswordSchema = z.object({
 });
 
 import { isDemoAccessAllowed } from "@/lib/security/demo";
+import { checkRateLimit } from "@/lib/security/rate-limit";
 
 export async function demoLoginAction(formData?: FormData) {
   if (!isDemoAccessAllowed("true")) {
@@ -55,6 +56,17 @@ export async function loginAction(formData: FormData) {
   const parsed = loginSchema.safeParse(rawData);
   if (!parsed.success) {
     return { error: parsed.error.issues[0]?.message || "Invalid input" };
+  }
+
+  // Rate limiting check per email
+  const rlKey = `auth:login:${parsed.data.email.toLowerCase()}`;
+  const rateLimit = checkRateLimit(rlKey, { windowMs: 60000, maxRequests: 5 });
+  if (!rateLimit.success) {
+    return {
+      error: `Too many login attempts. Please wait ${Math.ceil(
+        rateLimit.resetMs / 1000
+      )} seconds before retrying.`,
+    };
   }
 
   // Quick shortcut for demo account
@@ -109,6 +121,17 @@ export async function registerAction(formData: FormData) {
   const parsed = registerSchema.safeParse(rawData);
   if (!parsed.success) {
     return { error: parsed.error.issues[0]?.message || "Invalid input" };
+  }
+
+  // Rate limiting check per email
+  const rlKey = `auth:register:${parsed.data.email.toLowerCase()}`;
+  const rateLimit = checkRateLimit(rlKey, { windowMs: 60000, maxRequests: 5 });
+  if (!rateLimit.success) {
+    return {
+      error: `Too many registration attempts. Please wait ${Math.ceil(
+        rateLimit.resetMs / 1000
+      )} seconds before retrying.`,
+    };
   }
 
   try {
