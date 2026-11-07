@@ -27,6 +27,16 @@ describe("CSV Export Utilities", () => {
       expect(escapeCsvCell("Line 1\nLine 2")).toBe('"Line 1\nLine 2"');
       expect(escapeCsvCell("Line 1\r\nLine 2")).toBe('"Line 1\r\nLine 2"');
     });
+
+    it("neutralizes formula injection characters (=, +, -, @, \\t) by prepending a single quote", () => {
+      expect(escapeCsvCell("=1+1")).toBe("'=1+1");
+      expect(escapeCsvCell("@SUM(A1:B10)")).toBe("'@SUM(A1:B10)");
+      expect(escapeCsvCell("+cmd|' /C calc'!A0")).toBe("'+cmd|' /C calc'!A0");
+      expect(escapeCsvCell("-25.50")).toBe("'-25.50");
+      expect(escapeCsvCell("\tmalicious_tab")).toBe("'\tmalicious_tab");
+      // Formula prefix with comma inside wraps in quotes after prepending single quote
+      expect(escapeCsvCell("=CMD,run")).toBe('"\'=CMD,run"');
+    });
   });
 
   describe("generateRecordsCsv", () => {
@@ -97,6 +107,16 @@ describe("CSV Export Utilities", () => {
       // Second record: money with quotes and commas in title, uncategorized
       expect(lines[2]).toContain('rec-2,money,Uncategorized,"Lunch at ""Bistro, Cafe""",');
       expect(lines[2]).toContain("24.5,USD");
+    });
+
+    it("formats timestamps according to the requested user timezone", () => {
+      // 10:00:00 UTC = 05:00:00 America/New_York (UTC-5 in standard time)
+      const csvNy = generateRecordsCsv([mockRecords[0]], "America/New_York");
+      expect(csvNy).toContain("2026-11-06 05:00:00");
+
+      // 10:00:00 UTC = 19:00:00 Asia/Tokyo (UTC+9)
+      const csvTokyo = generateRecordsCsv([mockRecords[0]], "Asia/Tokyo");
+      expect(csvTokyo).toContain("2026-11-06 19:00:00");
     });
 
     it("handles empty records list cleanly with only header", () => {

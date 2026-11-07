@@ -49,7 +49,7 @@ export async function GET(request: NextRequest) {
     }
 
     const records = (data || []) as unknown as EnrichedRecord[];
-    const csvData = generateRecordsCsv(records);
+    const csvData = generateRecordsCsv(records, timezone);
 
     const filename = `personal-records-${fromDate}-to-${toDate}.csv`;
 
