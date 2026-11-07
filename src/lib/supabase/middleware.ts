@@ -1,6 +1,7 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 import { Database } from "@/types/database";
+import { isDemoAccessAllowed } from "@/lib/security/demo";
 
 interface CookieToSet {
   name: string;
@@ -15,7 +16,7 @@ export async function updateSession(request: NextRequest) {
 
   const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL || "https://mock.supabase.co";
   const supabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || "mock-anon-key";
-  const isDemo = request.cookies.get("demo_user")?.value === "true";
+  const isDemo = isDemoAccessAllowed(request.cookies.get("demo_user")?.value);
 
   const supabase = createServerClient<Database>(supabaseUrl, supabaseAnonKey, {
     cookies: {

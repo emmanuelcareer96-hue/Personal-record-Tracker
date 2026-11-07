@@ -28,7 +28,12 @@ const forgotPasswordSchema = z.object({
   email: z.string().email("Please enter a valid email address"),
 });
 
+import { isDemoAccessAllowed } from "@/lib/security/demo";
+
 export async function demoLoginAction(formData?: FormData) {
+  if (!isDemoAccessAllowed("true")) {
+    return { error: "Demo access is disabled in production." };
+  }
   const cookieStore = await cookies();
   cookieStore.set("demo_user", "true", {
     path: "/",
