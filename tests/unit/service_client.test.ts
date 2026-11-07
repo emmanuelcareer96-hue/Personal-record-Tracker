@@ -13,7 +13,7 @@ describe("Service Role Client Guard (BUG-15)", () => {
   });
 
   it("fails fast in production when SUPABASE_SERVICE_ROLE_KEY is missing", () => {
-    process.env.NODE_ENV = "production";
+    (process.env as any).NODE_ENV = "production";
     process.env.NEXT_PUBLIC_SUPABASE_URL = "https://example.supabase.co";
     delete process.env.SUPABASE_SERVICE_ROLE_KEY;
 
@@ -23,7 +23,7 @@ describe("Service Role Client Guard (BUG-15)", () => {
   });
 
   it("initializes without throwing in development or when keys are present", () => {
-    process.env.NODE_ENV = "development";
+    (process.env as any).NODE_ENV = "development";
     expect(() => createServiceClient()).not.toThrow();
   });
 });

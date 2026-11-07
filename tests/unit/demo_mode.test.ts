@@ -10,7 +10,7 @@ describe("Security: isDemoAccessAllowed (Demo Mode Route Guard)", () => {
   });
 
   afterEach(() => {
-    process.env.NODE_ENV = originalEnv;
+    (process.env as any).NODE_ENV = originalEnv;
     if (originalDemoFlag !== undefined) {
       process.env.ENABLE_DEMO_MODE = originalDemoFlag;
     } else {
@@ -26,19 +26,19 @@ describe("Security: isDemoAccessAllowed (Demo Mode Route Guard)", () => {
   });
 
   it("blocks demo access in production when ENABLE_DEMO_MODE is not set", () => {
-    process.env.NODE_ENV = "production";
+    (process.env as any).NODE_ENV = "production";
     delete process.env.ENABLE_DEMO_MODE;
     expect(isDemoAccessAllowed("true")).toBe(false);
   });
 
   it("allows demo access in production only when ENABLE_DEMO_MODE is explicitly 'true'", () => {
-    process.env.NODE_ENV = "production";
+    (process.env as any).NODE_ENV = "production";
     process.env.ENABLE_DEMO_MODE = "true";
     expect(isDemoAccessAllowed("true")).toBe(true);
   });
 
   it("allows demo access in development mode for seamless local evaluation", () => {
-    process.env.NODE_ENV = "development";
+    (process.env as any).NODE_ENV = "development";
     expect(isDemoAccessAllowed("true")).toBe(true);
   });
 });

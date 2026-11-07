@@ -31,9 +31,9 @@ const forgotPasswordSchema = z.object({
 import { isDemoAccessAllowed } from "@/lib/security/demo";
 import { checkRateLimit } from "@/lib/security/rate-limit";
 
-export async function demoLoginAction(formData?: FormData) {
+export async function demoLoginAction(_formData?: FormData): Promise<void> {
   if (!isDemoAccessAllowed("true")) {
-    return { error: "Demo access is disabled in production." };
+    return;
   }
   const cookieStore = await cookies();
   cookieStore.set("demo_user", "true", {
@@ -74,7 +74,8 @@ export async function loginAction(formData: FormData) {
     parsed.data.email.toLowerCase() === "demo@example.com" ||
     parsed.data.email.toLowerCase() === "demo@personalrecords.local"
   ) {
-    return await demoLoginAction();
+    await demoLoginAction();
+    return;
   }
 
   try {
