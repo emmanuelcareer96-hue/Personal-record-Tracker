@@ -5,6 +5,7 @@ import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { useToast } from "@/components/ui/toast";
+import { GoogleSignInButton } from "@/components/auth/google-sign-in-button";
 import { registerAction } from "../actions";
 
 export default function RegisterPage() {
@@ -66,11 +67,11 @@ export default function RegisterPage() {
           </p>
         </div>
 
-        <div className="rounded-xl border border-border bg-card p-6 shadow-sm">
+        <div className="rounded-xl border border-border bg-card p-6 shadow-sm space-y-4">
           {errorMessage && (
             <div
               role="alert"
-              className="mb-4 rounded-md bg-destructive/10 border border-destructive/20 p-3 text-xs text-destructive font-medium"
+              className="rounded-md bg-destructive/10 border border-destructive/20 p-3 text-xs text-destructive font-medium leading-relaxed"
             >
               {errorMessage}
             </div>
@@ -88,68 +89,82 @@ export default function RegisterPage() {
               </Link>
             </div>
           ) : (
-            <form onSubmit={handleSubmit} className="space-y-4">
-              <Input
-                label="Email address"
-                type="email"
-                name="email"
-                placeholder="name@example.com"
-                required
-                autoComplete="email"
-                autoFocus
-              />
+            <>
+              {/* Google OAuth Button */}
+              <GoogleSignInButton label="Sign up with Google" redirectTo="/today" />
 
-              <Input
-                label="Password (min 6 characters)"
-                type="password"
-                name="password"
-                placeholder="••••••••"
-                required
-                autoComplete="new-password"
-              />
-
-              <Input
-                label="Confirm password"
-                type="password"
-                name="confirmPassword"
-                placeholder="••••••••"
-                required
-                autoComplete="new-password"
-              />
-
-              <div className="grid grid-cols-2 gap-3 text-left">
-                <div className="space-y-1.5">
-                  <label className="block text-xs font-medium text-foreground tracking-wide">
-                    Currency
-                  </label>
-                  <select
-                    name="currency"
-                    defaultValue="USD"
-                    className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1"
-                  >
-                    <option value="USD">USD ($)</option>
-                    <option value="EUR">EUR (€)</option>
-                    <option value="GBP">GBP (£)</option>
-                    <option value="CAD">CAD ($)</option>
-                    <option value="AUD">AUD ($)</option>
-                    <option value="JPY">JPY (¥)</option>
-                  </select>
+              <div className="relative flex items-center justify-center my-3">
+                <div className="absolute inset-0 flex items-center">
+                  <div className="w-full border-t border-border/60" />
                 </div>
-
-                <div className="space-y-1.5">
-                  <label className="block text-xs font-medium text-foreground tracking-wide">
-                    Timezone
-                  </label>
-                  <div className="flex h-10 w-full items-center truncate rounded-md border border-input bg-muted/40 px-3 py-2 text-xs text-muted-foreground select-none">
-                    {detectedTz}
-                  </div>
-                </div>
+                <span className="relative bg-card px-2.5 text-[11px] uppercase tracking-wider text-muted-foreground">
+                  or register with email
+                </span>
               </div>
 
-              <Button type="submit" className="w-full" isLoading={isLoading}>
-                Create account
-              </Button>
-            </form>
+              <form onSubmit={handleSubmit} className="space-y-4">
+                <Input
+                  label="Email address"
+                  type="email"
+                  name="email"
+                  placeholder="name@example.com"
+                  required
+                  autoComplete="email"
+                  autoFocus
+                />
+
+                <Input
+                  label="Password (min 6 characters)"
+                  type="password"
+                  name="password"
+                  placeholder="••••••••"
+                  required
+                  autoComplete="new-password"
+                />
+
+                <Input
+                  label="Confirm password"
+                  type="password"
+                  name="confirmPassword"
+                  placeholder="••••••••"
+                  required
+                  autoComplete="new-password"
+                />
+
+                <div className="grid grid-cols-2 gap-3 text-left">
+                  <div className="space-y-1.5">
+                    <label className="block text-xs font-medium text-foreground tracking-wide">
+                      Currency
+                    </label>
+                    <select
+                      name="currency"
+                      defaultValue="USD"
+                      className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1"
+                    >
+                      <option value="USD">USD ($)</option>
+                      <option value="EUR">EUR (€)</option>
+                      <option value="GBP">GBP (£)</option>
+                      <option value="CAD">CAD ($)</option>
+                      <option value="AUD">AUD ($)</option>
+                      <option value="JPY">JPY (¥)</option>
+                    </select>
+                  </div>
+
+                  <div className="space-y-1.5">
+                    <label className="block text-xs font-medium text-foreground tracking-wide">
+                      Timezone
+                    </label>
+                    <div className="flex h-10 w-full items-center truncate rounded-md border border-input bg-muted/40 px-3 py-2 text-xs text-muted-foreground select-none">
+                      {detectedTz}
+                    </div>
+                  </div>
+                </div>
+
+                <Button type="submit" className="w-full" isLoading={isLoading}>
+                  Create account
+                </Button>
+              </form>
+            </>
           )}
         </div>
 

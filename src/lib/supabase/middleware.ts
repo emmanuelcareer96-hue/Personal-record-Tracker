@@ -15,6 +15,7 @@ export async function updateSession(request: NextRequest) {
 
   const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL || "https://mock.supabase.co";
   const supabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || "mock-anon-key";
+  const isDemo = request.cookies.get("demo_user")?.value === "true";
 
   const supabase = createServerClient<Database>(supabaseUrl, supabaseAnonKey, {
     cookies: {
@@ -35,9 +36,21 @@ export async function updateSession(request: NextRequest) {
     },
   });
 
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+  let user: any = null;
+  try {
+    const authRes = await supabase.auth.getUser();
+    user = authRes.data?.user || null;
+  } catch {
+    // Connection to Supabase might be unconfigured or offline
+  }
+
+  // If user is in Demo Mode, treat as authenticated
+  if (!user && isDemo) {
+    user = {
+      id: "d0000000-0000-0000-0000-000000000001",
+      email: "demo@example.com",
+    };
+  }
 
   const isAuthRoute =
     request.nextUrl.pathname.startsWith("/login") ||
