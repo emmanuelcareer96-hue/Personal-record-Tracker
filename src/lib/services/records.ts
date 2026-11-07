@@ -2,7 +2,8 @@ import { createClient } from "@/lib/supabase/server";
 import { CreateRecordInput, createRecordSchema } from "@/lib/validations/records";
 import { getUtcBoundsForLocalDate, getTodayDateInTimezone } from "@/lib/utils/dates";
 import { EnrichedRecord, DayMetrics, Category, RecordType } from "@/types/records";
-import { format, subDays } from "date-fns";
+import { format, subDays, parseISO } from "date-fns";
+import { toZonedTime } from "date-fns-tz";
 
 export const DEMO_USER_ID = "d0000000-0000-0000-0000-000000000001";
 
@@ -365,6 +366,25 @@ export function calculateDayMetrics(records: EnrichedRecord[]): DayMetrics {
   };
 }
 
+function getLocalDateStr(isoString: string, timezone: string = "UTC"): string {
+  try {
+    return format(toZonedTime(parseISO(isoString), timezone), "yyyy-MM-dd");
+  } catch {
+    return isoString.substring(0, 10);
+  }
+}
+
+async function triggerRollupRecompute(supabase: any, userId: string, targetDate: string): Promise<void> {
+  try {
+    await supabase.rpc("compute_user_rollups", {
+      p_user_id: userId,
+      p_target_date: targetDate,
+    });
+  } catch {
+    // Non-blocking rollup recompute
+  }
+}
+
 export async function createNewRecord(
   userId: string,
   rawInput: CreateRecordInput,
@@ -395,15 +415,8 @@ export async function createNewRecord(
       .single();
 
     if (!error && data) {
-      try {
-        const targetDate = getTodayDateInTimezone(timezone);
-        await (supabase as any).rpc("compute_user_rollups", {
-          p_user_id: userId,
-          p_target_date: targetDate,
-        });
-      } catch {
-        // Rollup RPC non-blocking
-      }
+      const targetDate = getLocalDateStr(occurredAt, timezone);
+      await triggerRollupRecompute(supabase, userId, targetDate);
       return data as unknown as EnrichedRecord;
     }
   } catch {
@@ -441,6 +454,21 @@ export async function updateExistingRecord(
 ): Promise<EnrichedRecord> {
   try {
     const supabase = await createClient();
+    
+    // Fetch old record occurred_at first to detect date changes
+    let oldOccurredAt: string | null = null;
+    try {
+      const { data: oldRec } = await (supabase as any)
+        .from("records")
+        .select("occurred_at")
+        .eq("id", recordId)
+        .eq("user_id", userId)
+        .single();
+      if (oldRec) oldOccurredAt = oldRec.occurred_at;
+    } catch {
+      // Non-blocking
+    }
+
     const updatePayload: Record<string, any> = {
       updated_at: new Date().toISOString(),
     };
@@ -465,6 +493,14 @@ export async function updateExistingRecord(
       .single();
 
     if (!error && data) {
+      const newDate = getLocalDateStr(data.occurred_at, timezone);
+      await triggerRollupRecompute(supabase, userId, newDate);
+      if (oldOccurredAt) {
+        const oldDate = getLocalDateStr(oldOccurredAt, timezone);
+        if (oldDate !== newDate) {
+          await triggerRollupRecompute(supabase, userId, oldDate);
+        }
+      }
       return data as unknown as EnrichedRecord;
     }
   } catch {
@@ -498,6 +534,13 @@ export async function softDeleteRecord(
 ): Promise<void> {
   try {
     const supabase = await createClient();
+    const { data: oldRec } = await (supabase as any)
+      .from("records")
+      .select("occurred_at")
+      .eq("id", recordId)
+      .eq("user_id", userId)
+      .single();
+
     const { error } = await (supabase as any)
       .from("records")
       .update({
@@ -507,7 +550,13 @@ export async function softDeleteRecord(
       .eq("id", recordId)
       .eq("user_id", userId);
 
-    if (!error) return;
+    if (!error) {
+      if (oldRec?.occurred_at) {
+        const targetDate = getLocalDateStr(oldRec.occurred_at, timezone);
+        await triggerRollupRecompute(supabase, userId, targetDate);
+      }
+      return;
+    }
   } catch {
     // Fallback to in-memory
   }

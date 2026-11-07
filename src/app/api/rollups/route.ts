@@ -25,6 +25,7 @@ export async function GET(request: NextRequest) {
   const { searchParams } = new URL(request.url);
   const periodType = (searchParams.get("period_type") || "week") as PeriodType;
   const dateStr = searchParams.get("date") || getTodayDateInTimezone(timezone);
+  const forceRecompute = searchParams.get("recompute") === "true";
 
   try {
     if (periodType === "week") {
@@ -42,7 +43,8 @@ export async function GET(request: NextRequest) {
         bounds.periodStart,
         bounds.periodEnd,
         bounds.startUtc,
-        bounds.endUtc
+        bounds.endUtc,
+        forceRecompute
       );
 
       // Compute or retrieve previous summary
@@ -52,7 +54,8 @@ export async function GET(request: NextRequest) {
         prevBounds.periodStart,
         prevBounds.periodEnd,
         prevBounds.startUtc,
-        prevBounds.endUtc
+        prevBounds.endUtc,
+        forceRecompute
       );
 
       return NextResponse.json({
@@ -75,7 +78,8 @@ export async function GET(request: NextRequest) {
         bounds.periodStart,
         bounds.periodEnd,
         bounds.startUtc,
-        bounds.endUtc
+        bounds.endUtc,
+        forceRecompute
       );
 
       const prevSummary = await getOrComputeSummary(
@@ -84,7 +88,8 @@ export async function GET(request: NextRequest) {
         prevBounds.periodStart,
         prevBounds.periodEnd,
         prevBounds.startUtc,
-        prevBounds.endUtc
+        prevBounds.endUtc,
+        forceRecompute
       );
 
       // Query all records in this month to build daily heatmap
@@ -107,7 +112,8 @@ export async function GET(request: NextRequest) {
 
       const heatmap = buildDailyHeatmapBreakdown(
         (monthRecords || []) as unknown as EnrichedRecord[],
-        daysInMonth
+        daysInMonth,
+        timezone
       );
 
       return NextResponse.json({
@@ -131,20 +137,23 @@ async function getOrComputeSummary(
   periodStart: string,
   periodEnd: string,
   startUtc: string,
-  endUtc: string
+  endUtc: string,
+  forceRecompute: boolean = false
 ): Promise<Summary> {
   const supabase = await createClient();
 
-  const { data: existing } = await supabase
-    .from("summaries")
-    .select("*")
-    .eq("user_id", userId)
-    .eq("period_type", periodType)
-    .eq("period_start", periodStart)
-    .single();
+  if (!forceRecompute) {
+    const { data: existing } = await supabase
+      .from("summaries")
+      .select("*")
+      .eq("user_id", userId)
+      .eq("period_type", periodType)
+      .eq("period_start", periodStart)
+      .single();
 
-  if (existing) {
-    return existing as Summary;
+    if (existing) {
+      return existing as Summary;
+    }
   }
 
   // Not yet cached, compute and store atomically
