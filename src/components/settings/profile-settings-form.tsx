@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { User, Globe, Mail, Save, Send, Loader2 } from "lucide-react";
+import { Globe, Mail, Save, Send, Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useToast } from "@/components/ui/toast";
 

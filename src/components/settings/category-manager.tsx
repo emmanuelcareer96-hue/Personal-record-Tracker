@@ -5,7 +5,6 @@ import { Plus, Archive, RotateCcw, Edit2, Loader2, Tag } from "lucide-react";
 import { Category, RecordType } from "@/types/records";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Badge } from "@/components/ui/badge";
 import { useToast } from "@/components/ui/toast";
 import { clsx } from "clsx";
 import { twMerge } from "tailwind-merge";

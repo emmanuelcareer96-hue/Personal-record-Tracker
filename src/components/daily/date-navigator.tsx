@@ -1,6 +1,6 @@
 "use client";
 
-import { ChevronLeft, ChevronRight, Calendar as CalendarIcon } from "lucide-react";
+import { ChevronLeft, ChevronRight } from "lucide-react";
 import { formatDisplayDate, addDays, subDays } from "@/lib/utils/dates";
 import { parseISO, format } from "date-fns";
 import { Button } from "@/components/ui/button";

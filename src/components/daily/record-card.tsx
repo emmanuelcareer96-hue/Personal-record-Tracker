@@ -2,11 +2,7 @@
 
 import * as React from "react";
 import {
-  CheckSquare,
-  Square,
   Clock,
-  DollarSign,
-  Flame,
   BookOpen,
   Trash2,
   Edit2,

@@ -44,6 +44,23 @@ export async function createClient() {
         }
       },
     },
+    global: {
+      fetch: async (url: RequestInfo | URL, options?: RequestInit) => {
+        try {
+          return await fetch(url, options);
+        } catch (err: any) {
+          // If connection attempt encounters a cold network handshake timeout, retry once
+          if (
+            err?.name === "ConnectTimeoutError" ||
+            err?.code === "UND_ERR_CONNECT_TIMEOUT" ||
+            err?.message?.includes("fetch failed")
+          ) {
+            return await fetch(url, options);
+          }
+          throw err;
+        }
+      },
+    },
   });
 
   // If in demo mode and no real Supabase user exists, provide demo user session

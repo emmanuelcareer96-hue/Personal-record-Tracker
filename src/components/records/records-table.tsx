@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { Search, Filter, Loader2, Edit2, Trash2, Check, Clock, DollarSign, BookOpen, Flame } from "lucide-react";
+import { Search, Loader2, Edit2, Trash2, Check, Clock, DollarSign, BookOpen, Flame } from "lucide-react";
 import { EnrichedRecord, RecordType, Category } from "@/types/records";
 import { Badge } from "@/components/ui/badge";
 import { EditRecordModal } from "@/components/daily/edit-record-modal";

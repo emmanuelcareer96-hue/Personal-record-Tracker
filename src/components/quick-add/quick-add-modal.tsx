@@ -11,7 +11,6 @@ import {
   Smile,
   Meh,
   Frown,
-  Loader2,
 } from "lucide-react";
 import { RecordType, Category } from "@/types/records";
 import { Button } from "@/components/ui/button";
