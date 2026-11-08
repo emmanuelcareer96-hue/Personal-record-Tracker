@@ -13,6 +13,8 @@ interface DashboardShellProps {
   };
   profile?: {
     timezone?: string;
+    subscription_status?: string | null;
+    trial_ends_at?: string | null;
   } | null;
 }
 
@@ -68,7 +70,11 @@ export function DashboardShell({
       }}
     >
       <div className="flex min-h-screen bg-background">
-        <Sidebar onOpenQuickAdd={openQuickAdd} />
+        <Sidebar
+          onOpenQuickAdd={openQuickAdd}
+          subscriptionStatus={profile?.subscription_status}
+          trialEndsAt={profile?.trial_ends_at}
+        />
 
         <div className="flex flex-1 flex-col min-w-0">
           <Header

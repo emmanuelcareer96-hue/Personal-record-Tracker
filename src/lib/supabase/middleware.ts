@@ -58,13 +58,19 @@ export async function updateSession(request: NextRequest) {
     request.nextUrl.pathname.startsWith("/register") ||
     request.nextUrl.pathname.startsWith("/forgot-password");
 
+  const isPublicMarketingRoute =
+    request.nextUrl.pathname === "/" ||
+    request.nextUrl.pathname.startsWith("/pricing") ||
+    request.nextUrl.pathname.startsWith("/terms") ||
+    request.nextUrl.pathname.startsWith("/privacy");
+
   const isApiRoute = request.nextUrl.pathname.startsWith("/api");
   const isStatic =
     request.nextUrl.pathname.startsWith("/_next") ||
     request.nextUrl.pathname.startsWith("/favicon.ico");
 
   // If unauthenticated and trying to access protected routes, redirect to login
-  if (!user && !isAuthRoute && !isApiRoute && !isStatic && request.nextUrl.pathname !== "/") {
+  if (!user && !isAuthRoute && !isApiRoute && !isStatic && !isPublicMarketingRoute) {
     const url = request.nextUrl.clone();
     url.pathname = "/login";
     url.searchParams.set("redirectTo", request.nextUrl.pathname);

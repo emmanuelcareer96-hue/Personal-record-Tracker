@@ -4,6 +4,7 @@ import { getUserProfile } from "@/lib/services/records";
 import { CategoryManager } from "@/components/settings/category-manager";
 import { ProfileSettingsForm } from "@/components/settings/profile-settings-form";
 import { RecurringRulesManager } from "@/components/settings/recurring-rules-manager";
+import { DangerZone } from "@/components/settings/danger-zone";
 
 export default async function SettingsPage() {
   const supabase = await createClient();
@@ -33,6 +34,8 @@ export default async function SettingsPage() {
       <RecurringRulesManager />
 
       <ProfileSettingsForm initialProfile={profile} />
+
+      <DangerZone />
     </div>
   );
 }

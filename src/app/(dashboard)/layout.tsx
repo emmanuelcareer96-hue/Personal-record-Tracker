@@ -19,7 +19,7 @@ export default async function DashboardLayout({
   // Fetch user profile for timezone and preferences
   const { data: profile } = await supabase
     .from("profiles")
-    .select("timezone, week_start_day, currency")
+    .select("timezone, week_start_day, currency, subscription_status, trial_ends_at")
     .eq("id", user.id)
     .single();
 

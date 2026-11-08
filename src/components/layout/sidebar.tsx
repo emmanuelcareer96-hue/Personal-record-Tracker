@@ -1,5 +1,6 @@
 "use client";
 
+import * as React from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
@@ -10,12 +11,16 @@ import {
   Settings,
   Download,
   PlusCircle,
+  Sparkles,
+  ShieldCheck,
 } from "lucide-react";
 import { clsx } from "clsx";
 import { twMerge } from "tailwind-merge";
 
 interface SidebarProps {
   onOpenQuickAdd?: () => void;
+  subscriptionStatus?: string | null;
+  trialEndsAt?: string | null;
 }
 
 const navItems = [
@@ -27,8 +32,20 @@ const navItems = [
   { href: "/export", label: "Export CSV", icon: Download },
 ];
 
-export function Sidebar({ onOpenQuickAdd }: SidebarProps) {
+export function Sidebar({
+  onOpenQuickAdd,
+  subscriptionStatus = "trialing",
+  trialEndsAt,
+}: SidebarProps) {
   const pathname = usePathname();
+
+  const [daysRemaining, setDaysRemaining] = React.useState(14);
+
+  React.useEffect(() => {
+    if (!trialEndsAt) return;
+    const diff = new Date(trialEndsAt).getTime() - Date.now();
+    setDaysRemaining(Math.max(0, Math.ceil(diff / (1000 * 60 * 60 * 24))));
+  }, [trialEndsAt]);
 
   return (
     <aside className="hidden md:flex flex-col w-64 border-r border-border bg-card p-4 shrink-0 min-h-screen">
@@ -80,8 +97,41 @@ export function Sidebar({ onOpenQuickAdd }: SidebarProps) {
         })}
       </nav>
 
-      <div className="mt-auto pt-4 border-t border-border/50 text-[11px] text-muted-foreground px-2">
-        Personal Records v1.0
+      {/* Trial / Subscription Status Card */}
+      <div className="mt-auto pt-4">
+        {subscriptionStatus === "active" ? (
+          <div className="mb-3 rounded-lg border border-emerald-500/20 bg-emerald-500/5 p-2.5 text-[11px] text-emerald-600 dark:text-emerald-400 font-semibold flex items-center gap-1.5">
+            <ShieldCheck className="h-3.5 w-3.5" />
+            Pro Plan Active
+          </div>
+        ) : (
+          <div className="mb-3 rounded-lg border border-border/80 bg-muted/40 p-3 space-y-2 text-left">
+            <div className="flex items-center justify-between text-[11px] font-semibold text-foreground">
+              <span className="inline-flex items-center gap-1.5">
+                <Sparkles className="h-3 w-3 text-amber-500" />
+                14-Day Free Trial
+              </span>
+              <span className="text-[10px] text-muted-foreground">{daysRemaining}d left</span>
+            </div>
+            <div className="w-full bg-border rounded-full h-1 overflow-hidden">
+              <div
+                className="bg-foreground h-1 rounded-full"
+                style={{ width: `${Math.min(100, Math.max(10, ((14 - daysRemaining) / 14) * 100))}%` }}
+              />
+            </div>
+            <Link
+              href="/pricing"
+              className="inline-flex items-center justify-center w-full rounded-md bg-foreground text-background text-[11px] font-semibold py-1 hover:opacity-90 transition-opacity"
+            >
+              Upgrade to Pro
+            </Link>
+          </div>
+        )}
+
+        <div className="border-t border-border/50 pt-2 text-[11px] text-muted-foreground px-1 flex items-center justify-between">
+          <span>Personal Records</span>
+          <Link href="/pricing" className="hover:text-foreground">Pricing</Link>
+        </div>
       </div>
     </aside>
   );

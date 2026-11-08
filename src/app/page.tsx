@@ -14,6 +14,12 @@ export default function HomePage() {
           </div>
           <div className="flex items-center gap-3">
             <Link
+              href="/pricing"
+              className="text-sm font-medium text-muted-foreground hover:text-foreground transition-colors px-3 py-1.5"
+            >
+              Pricing
+            </Link>
+            <Link
               href="/login"
               className="text-sm font-medium text-muted-foreground hover:text-foreground transition-colors px-3 py-1.5"
             >
@@ -85,8 +91,15 @@ export default function HomePage() {
         </section>
       </main>
 
-      <footer className="border-t border-border/40 py-6 text-center text-xs text-muted-foreground">
-        Personal Records Tracker &bull; Production Next.js + Supabase Stack
+      <footer className="border-t border-border/40 py-8 text-center text-xs text-muted-foreground space-y-2">
+        <div className="flex items-center justify-center gap-4">
+          <Link href="/pricing" className="hover:text-foreground transition-colors">Pricing</Link>
+          <span>&bull;</span>
+          <Link href="/privacy" className="hover:text-foreground transition-colors">Privacy Policy</Link>
+          <span>&bull;</span>
+          <Link href="/terms" className="hover:text-foreground transition-colors">Terms of Service</Link>
+        </div>
+        <p>Personal Records Tracker &bull; Production Next.js + Supabase Stack</p>
       </footer>
     </div>
   );

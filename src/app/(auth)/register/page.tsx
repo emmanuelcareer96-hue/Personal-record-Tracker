@@ -161,8 +161,14 @@ export default function RegisterPage() {
                 </div>
 
                 <Button type="submit" className="w-full" isLoading={isLoading}>
-                  Create account
+                  Create account (14-Day Free Trial)
                 </Button>
+                
+                <p className="text-[11px] text-center text-muted-foreground leading-normal">
+                  By creating an account, you agree to our{" "}
+                  <Link href="/terms" className="underline hover:text-foreground">Terms</Link> and{" "}
+                  <Link href="/privacy" className="underline hover:text-foreground">Privacy Policy</Link>.
+                </p>
               </form>
             </>
           )}

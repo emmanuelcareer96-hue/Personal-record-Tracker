@@ -22,6 +22,11 @@ export interface Database {
           currency: string;
           email_digest_weekly: boolean;
           email_digest_monthly: boolean;
+          subscription_status: "trialing" | "active" | "past_due" | "canceled";
+          trial_ends_at: string;
+          customer_id: string | null;
+          subscription_id: string | null;
+          plan_id: string | null;
           created_at: string;
           updated_at: string;
         };
@@ -33,6 +38,11 @@ export interface Database {
           currency?: string;
           email_digest_weekly?: boolean;
           email_digest_monthly?: boolean;
+          subscription_status?: "trialing" | "active" | "past_due" | "canceled";
+          trial_ends_at?: string;
+          customer_id?: string | null;
+          subscription_id?: string | null;
+          plan_id?: string | null;
           created_at?: string;
           updated_at?: string;
         };
@@ -44,6 +54,11 @@ export interface Database {
           currency?: string;
           email_digest_weekly?: boolean;
           email_digest_monthly?: boolean;
+          subscription_status?: "trialing" | "active" | "past_due" | "canceled";
+          trial_ends_at?: string;
+          customer_id?: string | null;
+          subscription_id?: string | null;
+          plan_id?: string | null;
           created_at?: string;
           updated_at?: string;
         };
