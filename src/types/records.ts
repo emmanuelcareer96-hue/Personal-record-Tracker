@@ -77,6 +77,7 @@ export interface DayMetrics {
   };
 }
 
-export interface EnrichedRecord extends RecordItem {
+export interface EnrichedRecord extends Omit<RecordItem, "workspace_id"> {
+  workspace_id?: string | null;
   category?: Category | null;
 }

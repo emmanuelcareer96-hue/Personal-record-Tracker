@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { ArrowLeft, Check, Sparkles, Shield, Zap, HelpCircle } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import { CheckoutButton } from "@/components/pricing/checkout-button";
 
 export const metadata = {
   title: "Pricing & Plans | Personal Records Tracker",
@@ -11,45 +11,42 @@ export default function PricingPage() {
   const tiers = [
     {
       name: "Solo Monthly",
-      id: "solo-monthly",
+      id: "solo_monthly" as const,
       price: "$14",
       period: "/ month",
       description: "Full access for high-output individuals tracking daily execution.",
       features: [
         "Unlimited records across all 5 categories",
         "Deterministic daily, weekly & monthly rollups",
-        "Weekly Monday morning email digest",
-        "Monthly 1st-of-month rollup email digest",
-        "Instant RFC 4180 CSV data export",
-        "Strict PostgreSQL Row-Level Security",
+        "AI Natural Language Quick-Add",
+        "Live Google/Apple Calendar Feed Sync",
+        "Weekly Monday & Monthly 1st email digests",
+        "Instant RFC 4180 CSV data export & import",
+        "Collaborative & Family Workspaces",
         "14-day full free trial, no card required",
       ],
-      ctaText: "Start 14-Day Free Trial",
-      href: "/register",
       popular: false,
     },
     {
       name: "Founder Annual",
-      id: "founder-annual",
+      id: "founder_annual" as const,
       price: "$99",
       period: "/ year",
       savings: "Save 41% ($8.25/mo)",
       description: "Our most popular plan. Save $69 annually with 14-day money-back guarantee.",
       features: [
         "Everything in Solo Monthly",
-        "Priority email & roadmap feedback support",
+        "Priority email & founder roadmap channel",
         "41% discount locked in for life",
-        "Early access to multi-device sync updates",
-        "Automatic database rollup recomputation",
-        "14-day full money-back guarantee",
+        "Full Zapier / Make / Webhooks inbound & outbound API",
+        "Multi-user Family / Team Workspaces",
+        "14-day full unconditional money-back guarantee",
       ],
-      ctaText: "Get Founder Access",
-      href: "/register",
       popular: true,
     },
     {
       name: "Lifetime License",
-      id: "lifetime",
+      id: "lifetime" as const,
       price: "$199",
       period: "one-time",
       savings: "Pay once, use forever",
@@ -57,13 +54,10 @@ export default function PricingPage() {
       features: [
         "Lifetime access to all current & future features",
         "Zero recurring charges forever",
-        "Unlimited records, rollups & email digests",
-        "Full CSV export and account portability",
-        "Direct founder email channel",
+        "Unlimited records, rollups, workspaces & API access",
+        "Direct founder VIP support channel",
         "14-day unconditional money-back guarantee",
       ],
-      ctaText: "Claim Lifetime License",
-      href: "/register",
       popular: false,
     },
   ];
@@ -71,19 +65,23 @@ export default function PricingPage() {
   const faqs = [
     {
       q: "Do I need a credit card to start the trial?",
-      a: "No. You can create an account and immediately track your tasks, habits, time, money, and journal for 14 days without entering credit card details.",
+      a: "No. You can create an account and immediately track your tasks, habits, time, money, and reflections for 14 days without entering credit card details.",
     },
     {
-      q: "What happens when my trial ends?",
-      a: "You will be prompted to choose a plan (Monthly, Annual, or Lifetime). If you choose not to subscribe, your existing records remain safely stored and you can export them to CSV anytime.",
+      q: "Which payment gateways do you accept?",
+      a: "We support both Stripe (Credit/Debit Card, Apple Pay, Google Pay) and Lemon Squeezy (PayPal, global VAT and local sales tax compliance in 100+ countries). Choose whichever you prefer at checkout.",
+    },
+    {
+      q: "How does the Calendar sync work?",
+      a: "You receive a personal, live iCalendar (webcal) feed URL that you can add to Google Calendar, Apple Calendar, or Outlook to view your records seamlessly alongside your calendar events.",
+    },
+    {
+      q: "Can I collaborate with my partner or team?",
+      a: "Yes! You can create collaborative or family workspaces and invite others with custom permissions (Owner, Admin, Member, or Viewer).",
     },
     {
       q: "Can I export my data if I decide to cancel?",
-      a: "Yes! You can download your full record dataset in standard CSV format at any time with a single click.",
-    },
-    {
-      q: "What payment methods are supported?",
-      a: "We support major credit/debit cards (Visa, Mastercard, American Express), Apple Pay, Google Pay, and PayPal via our merchant processor.",
+      a: "Yes. You can download your entire record dataset in standard CSV format at any time with a single click.",
     },
   ];
 
@@ -171,14 +169,7 @@ export default function PricingPage() {
               </ul>
 
               <div className="pt-4 border-t border-border/40">
-                <Link href={tier.href} className="w-full block">
-                  <Button
-                    variant={tier.popular ? "default" : "outline"}
-                    className="w-full text-xs font-semibold py-2.5"
-                  >
-                    {tier.ctaText}
-                  </Button>
-                </Link>
+                <CheckoutButton planId={tier.id} planName={tier.name} popular={tier.popular} />
               </div>
             </div>
           ))}
@@ -188,18 +179,18 @@ export default function PricingPage() {
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-6 py-8 border-y border-border/50 text-center mb-16">
           <div className="flex flex-col items-center p-3">
             <Shield className="h-5 w-5 text-emerald-500 mb-2" />
-            <h4 className="text-sm font-semibold text-foreground">Zero Risk Guarantee</h4>
-            <p className="text-xs text-muted-foreground mt-1">14-day trial & money-back guarantee.</p>
+            <h4 className="text-sm font-semibold text-foreground">Dual Gateway Support</h4>
+            <p className="text-xs text-muted-foreground mt-1">Pay with Stripe (Cards/Apple Pay) or Lemon Squeezy (PayPal/Global Tax).</p>
           </div>
           <div className="flex flex-col items-center p-3">
             <Zap className="h-5 w-5 text-amber-500 mb-2" />
-            <h4 className="text-sm font-semibold text-foreground">No Lock-in</h4>
-            <p className="text-xs text-muted-foreground mt-1">Export full CSV data with one click anytime.</p>
+            <h4 className="text-sm font-semibold text-foreground">Zero Lock-in</h4>
+            <p className="text-xs text-muted-foreground mt-1">Export full CSV data or sync via iCal and REST webhooks.</p>
           </div>
           <div className="flex flex-col items-center p-3">
             <Sparkles className="h-5 w-5 text-blue-500 mb-2" />
-            <h4 className="text-sm font-semibold text-foreground">Strict Privacy</h4>
-            <p className="text-xs text-muted-foreground mt-1">Isolated by PostgreSQL RLS. Never monetized.</p>
+            <h4 className="text-sm font-semibold text-foreground">Strict Data Isolation</h4>
+            <p className="text-xs text-muted-foreground mt-1">Row-Level Security isolates personal and workspace data.</p>
           </div>
         </div>
 

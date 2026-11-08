@@ -9,6 +9,8 @@ export type Json =
 export type RecordType = "task" | "habit" | "time" | "money" | "journal";
 export type RecordStatus = "todo" | "doing" | "done";
 export type PeriodType = "day" | "week" | "month";
+export type WorkspaceRole = "owner" | "admin" | "member" | "viewer";
+export type BillingProvider = "stripe" | "lemonsqueezy";
 
 export interface Database {
   public: {
@@ -27,6 +29,9 @@ export interface Database {
           customer_id: string | null;
           subscription_id: string | null;
           plan_id: string | null;
+          billing_provider: BillingProvider;
+          api_key: string | null;
+          calendar_token: string | null;
           created_at: string;
           updated_at: string;
         };
@@ -43,6 +48,9 @@ export interface Database {
           customer_id?: string | null;
           subscription_id?: string | null;
           plan_id?: string | null;
+          billing_provider?: BillingProvider;
+          api_key?: string | null;
+          calendar_token?: string | null;
           created_at?: string;
           updated_at?: string;
         };
@@ -59,6 +67,9 @@ export interface Database {
           customer_id?: string | null;
           subscription_id?: string | null;
           plan_id?: string | null;
+          billing_provider?: BillingProvider;
+          api_key?: string | null;
+          calendar_token?: string | null;
           created_at?: string;
           updated_at?: string;
         };
@@ -67,6 +78,7 @@ export interface Database {
         Row: {
           id: string;
           user_id: string;
+          workspace_id?: string | null;
           type: RecordType;
           name: string;
           color: string;
@@ -77,6 +89,7 @@ export interface Database {
         Insert: {
           id?: string;
           user_id: string;
+          workspace_id?: string | null;
           type: RecordType;
           name: string;
           color?: string;
@@ -87,6 +100,7 @@ export interface Database {
         Update: {
           id?: string;
           user_id?: string;
+          workspace_id?: string | null;
           type?: RecordType;
           name?: string;
           color?: string;
@@ -99,6 +113,7 @@ export interface Database {
         Row: {
           id: string;
           user_id: string;
+          workspace_id?: string | null;
           type: RecordType;
           category_id: string | null;
           occurred_at: string;
@@ -114,6 +129,7 @@ export interface Database {
         Insert: {
           id?: string;
           user_id: string;
+          workspace_id?: string | null;
           type: RecordType;
           category_id?: string | null;
           occurred_at?: string;
@@ -129,6 +145,7 @@ export interface Database {
         Update: {
           id?: string;
           user_id?: string;
+          workspace_id?: string | null;
           type?: RecordType;
           category_id?: string | null;
           occurred_at?: string;
@@ -140,6 +157,122 @@ export interface Database {
           deleted_at?: string | null;
           created_at?: string;
           updated_at?: string;
+        };
+      };
+      workspaces: {
+        Row: {
+          id: string;
+          name: string;
+          owner_id: string;
+          is_family: boolean;
+          created_at: string;
+          updated_at: string;
+        };
+        Insert: {
+          id?: string;
+          name: string;
+          owner_id: string;
+          is_family?: boolean;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Update: {
+          id?: string;
+          name?: string;
+          owner_id?: string;
+          is_family?: boolean;
+          created_at?: string;
+          updated_at?: string;
+        };
+      };
+      workspace_members: {
+        Row: {
+          id: string;
+          workspace_id: string;
+          user_id: string;
+          role: WorkspaceRole;
+          created_at: string;
+        };
+        Insert: {
+          id?: string;
+          workspace_id: string;
+          user_id: string;
+          role?: WorkspaceRole;
+          created_at?: string;
+        };
+        Update: {
+          id?: string;
+          workspace_id?: string;
+          user_id?: string;
+          role?: WorkspaceRole;
+          created_at?: string;
+        };
+      };
+      workspace_invites: {
+        Row: {
+          id: string;
+          workspace_id: string;
+          email: string;
+          role: WorkspaceRole;
+          token: string;
+          status: "pending" | "accepted" | "declined" | "revoked";
+          invited_by: string;
+          expires_at: string;
+          created_at: string;
+        };
+        Insert: {
+          id?: string;
+          workspace_id: string;
+          email: string;
+          role?: WorkspaceRole;
+          token?: string;
+          status?: "pending" | "accepted" | "declined" | "revoked";
+          invited_by: string;
+          expires_at?: string;
+          created_at?: string;
+        };
+        Update: {
+          id?: string;
+          workspace_id?: string;
+          email?: string;
+          role?: WorkspaceRole;
+          token?: string;
+          status?: "pending" | "accepted" | "declined" | "revoked";
+          invited_by?: string;
+          expires_at?: string;
+          created_at?: string;
+        };
+      };
+      webhooks: {
+        Row: {
+          id: string;
+          user_id: string;
+          workspace_id: string | null;
+          url: string;
+          events: string[];
+          secret: string;
+          is_active: boolean;
+          created_at: string;
+        };
+        Insert: {
+          id?: string;
+          user_id: string;
+          workspace_id?: string | null;
+          url: string;
+          events?: string[];
+          secret?: string;
+          is_active?: boolean;
+          created_at?: string;
+        };
+        Update: {
+          id?: string;
+          user_id?: string;
+          workspace_id?: string | null;
+          url?: string;
+          events?: string[];
+          secret?: string;
+          is_active?: boolean;
+          created_at?: string;
         };
       };
       summaries: {
@@ -244,21 +377,34 @@ export interface Database {
           updated_at?: string;
         };
       };
-    };
-    Views: {
-      [_ in never]: never;
-    };
-    Functions: {
-      compute_user_rollups: {
-        Args: {
-          p_user_id: string;
-          p_target_date: string;
+      activity_logs: {
+        Row: {
+          id: string;
+          user_id: string;
+          action: string;
+          entity_type: string;
+          entity_id: string | null;
+          details: Json;
+          created_at: string;
         };
-        Returns: void;
-      };
-      compute_all_active_rollups: {
-        Args: Record<string, never>;
-        Returns: void;
+        Insert: {
+          id?: string;
+          user_id: string;
+          action: string;
+          entity_type: string;
+          entity_id?: string | null;
+          details?: Json;
+          created_at?: string;
+        };
+        Update: {
+          id?: string;
+          user_id?: string;
+          action?: string;
+          entity_type?: string;
+          entity_id?: string | null;
+          details?: Json;
+          created_at?: string;
+        };
       };
     };
   };

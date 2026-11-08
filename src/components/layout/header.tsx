@@ -4,11 +4,13 @@ import { usePathname } from "next/navigation";
 import { Plus } from "lucide-react";
 import { UserMenu } from "./user-menu";
 import { Button } from "@/components/ui/button";
+import { AiQuickAddModal } from "@/components/dashboard/ai-quick-add-modal";
 
 interface HeaderProps {
   email?: string | null;
   timezone?: string;
   onOpenQuickAdd?: () => void;
+  currentWorkspaceId?: string | null;
 }
 
 const pageTitles: { [key: string]: string } = {
@@ -17,10 +19,12 @@ const pageTitles: { [key: string]: string } = {
   "/month": "Monthly Heatmap",
   "/records": "All Records",
   "/settings": "Settings & Categories",
+  "/settings/workspaces": "Workspaces & Collaboration",
+  "/settings/integrations": "Calendar & Webhooks",
   "/export": "Export Data",
 };
 
-export function Header({ email, timezone, onOpenQuickAdd }: HeaderProps) {
+export function Header({ email, timezone, onOpenQuickAdd, currentWorkspaceId }: HeaderProps) {
   const pathname = usePathname();
   const title = pageTitles[pathname] || "Dashboard";
 
@@ -35,7 +39,8 @@ export function Header({ email, timezone, onOpenQuickAdd }: HeaderProps) {
         </h1>
       </div>
 
-      <div className="flex items-center gap-3">
+      <div className="flex items-center gap-2.5">
+        <AiQuickAddModal currentWorkspaceId={currentWorkspaceId} />
         <Button
           size="sm"
           onClick={onOpenQuickAdd}
