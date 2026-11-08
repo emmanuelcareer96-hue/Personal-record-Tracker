@@ -17,20 +17,16 @@ async function run() {
   await client.connect();
   console.log("Connected successfully!");
 
-  const sqlPath = path.resolve("supabase/migrations/20261108000001_add_billing_and_trial.sql");
+  const sqlPath = path.resolve("supabase/migrations/20261108000002_seed_default_categories_for_users.sql");
   const sql = fs.readFileSync(sqlPath, "utf-8");
 
-  console.log("Running migration 20261108000001_add_billing_and_trial.sql...");
+  console.log("Running migration 20261108000002_seed_default_categories_for_users.sql...");
   await client.query(sql);
   console.log("Migration executed successfully!");
 
-  // Verify columns on public.profiles
-  const res = await client.query(`
-    SELECT column_name, data_type, column_default 
-    FROM information_schema.columns 
-    WHERE table_name = 'profiles' AND column_name IN ('subscription_status', 'trial_ends_at', 'customer_id', 'subscription_id', 'plan_id');
-  `);
-  console.log("Verified columns in public.profiles:", res.rows);
+  // Verify categories
+  const res = await client.query("SELECT count(*) FROM public.categories;");
+  console.log("Total categories in database:", res.rows[0].count);
 
   await client.end();
 }

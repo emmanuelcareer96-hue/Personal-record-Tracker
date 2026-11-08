@@ -66,4 +66,15 @@ export function formatShortDate(dateStr: string): string {
   }
 }
 
+/**
+ * Extracts YYYY-MM-DD for an ISO string formatted in the given timezone
+ */
+export function getLocalDateStr(isoString: string, timezone: string = "UTC"): string {
+  try {
+    return format(toZonedTime(parseISO(isoString), timezone), "yyyy-MM-dd");
+  } catch {
+    return isoString.substring(0, 10);
+  }
+}
+
 export { addDays, subDays };

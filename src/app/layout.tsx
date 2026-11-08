@@ -3,8 +3,19 @@ import "./globals.css";
 import { ToastProvider } from "@/components/ui/toast";
 
 export const metadata: Metadata = {
-  title: "Personal Records Tracker",
+  title: {
+    default: "Personal Records Tracker",
+    template: "%s | Personal Records Tracker",
+  },
   description: "Minimalist, keyboard-first tracker with automated daily, weekly, and monthly rollups.",
+  appleWebApp: {
+    capable: true,
+    statusBarStyle: "black-translucent",
+    title: "Personal Records",
+  },
+  formatDetection: {
+    telephone: false,
+  },
 };
 
 export default function RootLayout({

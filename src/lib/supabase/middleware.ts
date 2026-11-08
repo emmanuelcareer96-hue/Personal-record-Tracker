@@ -67,7 +67,10 @@ export async function updateSession(request: NextRequest) {
   const isApiRoute = request.nextUrl.pathname.startsWith("/api");
   const isStatic =
     request.nextUrl.pathname.startsWith("/_next") ||
-    request.nextUrl.pathname.startsWith("/favicon.ico");
+    request.nextUrl.pathname.startsWith("/favicon.ico") ||
+    request.nextUrl.pathname.startsWith("/manifest") ||
+    request.nextUrl.pathname.startsWith("/robots.txt") ||
+    request.nextUrl.pathname.startsWith("/sitemap.xml");
 
   // If unauthenticated and trying to access protected routes, redirect to login
   if (!user && !isAuthRoute && !isApiRoute && !isStatic && !isPublicMarketingRoute) {
