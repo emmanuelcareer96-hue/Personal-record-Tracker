@@ -25,20 +25,14 @@ describe("Security: isDemoAccessAllowed (Demo Mode Route Guard)", () => {
     expect(isDemoAccessAllowed("random_token")).toBe(false);
   });
 
-  it("blocks demo access in production when ENABLE_DEMO_MODE is not set", () => {
+  it("permanently denies demo access in production even if ENABLE_DEMO_MODE is set", () => {
     (process.env as any).NODE_ENV = "production";
-    delete process.env.ENABLE_DEMO_MODE;
+    process.env.ENABLE_DEMO_MODE = "true";
     expect(isDemoAccessAllowed("true")).toBe(false);
   });
 
-  it("allows demo access in production only when ENABLE_DEMO_MODE is explicitly 'true'", () => {
-    (process.env as any).NODE_ENV = "production";
-    process.env.ENABLE_DEMO_MODE = "true";
-    expect(isDemoAccessAllowed("true")).toBe(true);
-  });
-
-  it("allows demo access in development mode for seamless local evaluation", () => {
+  it("permanently blocks demo access in development mode per strict production authentication", () => {
     (process.env as any).NODE_ENV = "development";
-    expect(isDemoAccessAllowed("true")).toBe(true);
+    expect(isDemoAccessAllowed("true")).toBe(false);
   });
 });

@@ -1,0 +1,5 @@
+# Personal Records Tracker
+
+> Personal Records Tracker is an all-in-one personal productivity operating system and executive dashboard. It unifies daily task management, habit tracking, time tracking, expense tracking, and structured journaling with automated, idempotent daily, weekly, and monthly rollups.
+
+See full documentation at: https://personalrecordstracker.com/llms.txt

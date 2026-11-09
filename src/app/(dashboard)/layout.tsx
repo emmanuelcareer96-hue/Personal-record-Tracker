@@ -1,5 +1,5 @@
 import { redirect } from "next/navigation";
-import { createClient } from "@/lib/supabase/server";
+import { getAuthenticatedUser } from "@/lib/services/auth-user";
 import { DashboardShell } from "@/components/layout/dashboard-shell";
 
 export default async function DashboardLayout({
@@ -7,24 +7,14 @@ export default async function DashboardLayout({
 }: {
   children: React.ReactNode;
 }) {
-  const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+  const authData = await getAuthenticatedUser();
 
-  if (!user) {
+  if (!authData?.user) {
     redirect("/login");
   }
 
-  // Fetch user profile for timezone and preferences
-  const { data: profile } = await supabase
-    .from("profiles")
-    .select("timezone, week_start_day, currency, subscription_status, trial_ends_at")
-    .eq("id", user.id)
-    .single();
-
   return (
-    <DashboardShell user={{ email: user.email }} profile={profile}>
+    <DashboardShell user={{ email: authData.user.email }} profile={authData.profile as any}>
       {children}
     </DashboardShell>
   );

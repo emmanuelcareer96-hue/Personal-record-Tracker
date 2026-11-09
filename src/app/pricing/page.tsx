@@ -85,8 +85,32 @@ export default function PricingPage() {
     },
   ];
 
+  const pricingSchema = {
+    "@context": "https://schema.org",
+    "@type": "Product",
+    "name": "Personal Records Tracker Subscription",
+    "description": "All-in-one personal productivity operating system with automated daily, weekly, and monthly rollups.",
+    "brand": {
+      "@type": "Brand",
+      "name": "Personal Records Tracker",
+    },
+    "offers": tiers.map((tier) => ({
+      "@type": "Offer",
+      "name": tier.name,
+      "price": tier.price.replace("$", ""),
+      "priceCurrency": "USD",
+      "description": tier.description,
+      "availability": "https://schema.org/InStock",
+      "url": "https://personalrecordstracker.com/pricing",
+    })),
+  };
+
   return (
     <div className="min-h-screen bg-background text-foreground flex flex-col">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(pricingSchema) }}
+      />
       <header className="border-b border-border/40 px-6 py-4">
         <div className="mx-auto flex max-w-5xl items-center justify-between">
           <Link

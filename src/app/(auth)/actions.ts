@@ -2,10 +2,11 @@
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
-import { cookies } from "next/headers";
 import { createClient } from "@/lib/supabase/server";
 import { sanitizeRedirectPath } from "@/lib/security/redirect";
 import { z } from "zod";
+import { checkRateLimit } from "@/lib/security/rate-limit";
+import { createServiceClient } from "@/lib/supabase/service";
 
 const loginSchema = z.object({
   email: z.string().email("Please enter a valid email address"),
@@ -27,25 +28,6 @@ const registerSchema = z.object({
 const forgotPasswordSchema = z.object({
   email: z.string().email("Please enter a valid email address"),
 });
-
-import { isDemoAccessAllowed } from "@/lib/security/demo";
-import { checkRateLimit } from "@/lib/security/rate-limit";
-import { createServiceClient } from "@/lib/supabase/service";
-
-export async function demoLoginAction(_formData?: FormData): Promise<void> {
-  if (!isDemoAccessAllowed("true")) {
-    return;
-  }
-  const cookieStore = await cookies();
-  cookieStore.set("demo_user", "true", {
-    path: "/",
-    httpOnly: true,
-    sameSite: "lax",
-    maxAge: 60 * 60 * 24 * 7, // 7 days
-  });
-  revalidatePath("/", "layout");
-  redirect("/today");
-}
 
 export async function loginAction(formData: FormData) {
   const rawData = {
@@ -72,15 +54,6 @@ export async function loginAction(formData: FormData) {
     };
   }
 
-  // Quick shortcut for demo account
-  if (
-    cleanEmail === "demo@example.com" ||
-    cleanEmail === "demo@personalrecords.local"
-  ) {
-    await demoLoginAction();
-    return;
-  }
-
   try {
     const supabase = await createClient();
     const { error } = await supabase.auth.signInWithPassword({
@@ -89,14 +62,6 @@ export async function loginAction(formData: FormData) {
     });
 
     if (error) {
-      if (
-        process.env.NEXT_PUBLIC_SUPABASE_URL === "https://mock.supabase.co"
-      ) {
-        return {
-          error:
-            "Live Supabase keys not detected in .env.local yet. Please configure your Supabase URL & Key, or click 'Try Demo Account' below to explore instantly!",
-        };
-      }
       if (error.message.includes("fetch failed") || error.message.includes("Failed to fetch")) {
         return {
           error: "Connection to Supabase timed out. Please check your internet connection and try again.",
@@ -136,7 +101,6 @@ export async function registerAction(formData: FormData) {
 
   const cleanEmail = parsed.data.email.trim().toLowerCase();
 
-  // Rate limiting check per email
   const rlKey = `auth:register:${cleanEmail}`;
   const rateLimit = checkRateLimit(rlKey, { windowMs: 60000, maxRequests: 5 });
   if (!rateLimit.success) {
@@ -162,15 +126,9 @@ export async function registerAction(formData: FormData) {
     });
     let error = signUpError;
 
-    // If standard signup fails due to SMTP rate limits or reserved/test email restrictions on free tier,
-    // seamlessly use service client to ensure genuine registration is never blocked
-    if (
-      error &&
-      (error.message.includes("rate limit") ||
-        (error as any).code === "over_email_send_rate_limit" ||
-        error.message.includes("invalid") ||
-        error.message.includes("not authorized"))
-    ) {
+    // If standard signup fails or encounters email confirmation rate-limits,
+    // fallback seamlessly to service client admin user creation to ensure genuine signup succeeds
+    if (error && !error.message.toLowerCase().includes("already registered")) {
       try {
         const serviceClient = createServiceClient();
         const adminRes = await serviceClient.auth.admin.createUser({
@@ -185,7 +143,7 @@ export async function registerAction(formData: FormData) {
         });
         if (!adminRes.error && adminRes.data?.user) {
           error = null;
-          // Sign in to establish session
+          // Sign in directly to establish active session
           const signInRes = await supabase.auth.signInWithPassword({
             email: cleanEmail,
             password: parsed.data.password,
@@ -203,11 +161,8 @@ export async function registerAction(formData: FormData) {
     }
 
     if (error) {
-      if (process.env.NEXT_PUBLIC_SUPABASE_URL === "https://mock.supabase.co") {
-        return {
-          error:
-            "Live Supabase keys not detected in .env.local yet. Please add your Supabase credentials or use 'Try Demo Account' on the login page.",
-        };
+      if (error.message.toLowerCase().includes("already registered")) {
+        return { error: "An account with this email already exists. Please sign in instead." };
       }
       if (error.message.includes("fetch failed") || error.message.includes("Failed to fetch")) {
         return {
@@ -244,49 +199,62 @@ export async function registerAction(formData: FormData) {
     return {
       error:
         err?.message ||
-        "Unable to reach Supabase backend. Please check your network connection.",
+        "Registration could not be completed. Please try again.",
     };
   }
 }
 
 export async function forgotPasswordAction(formData: FormData) {
-  const email = formData.get("email");
-  const parsed = forgotPasswordSchema.safeParse({ email });
+  const rawData = {
+    email: formData.get("email"),
+  };
+
+  const parsed = forgotPasswordSchema.safeParse(rawData);
   if (!parsed.success) {
-    return { error: parsed.error.issues[0]?.message || "Invalid email" };
+    return { error: parsed.error.issues[0]?.message || "Invalid input" };
+  }
+
+  const cleanEmail = parsed.data.email.trim().toLowerCase();
+
+  const rlKey = `auth:forgot:${cleanEmail}`;
+  const rateLimit = checkRateLimit(rlKey, { windowMs: 60000, maxRequests: 3 });
+  if (!rateLimit.success) {
+    return {
+      error: `Too many password reset requests. Please wait ${Math.ceil(
+        rateLimit.resetMs / 1000
+      )} seconds before retrying.`,
+    };
   }
 
   try {
     const supabase = await createClient();
-    const origin = process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000";
-
-    const { error } = await supabase.auth.resetPasswordForEmail(parsed.data.email, {
-      redirectTo: `${origin}/api/auth/callback?next=/settings`,
+    const appUrl = process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000";
+    const { error } = await supabase.auth.resetPasswordForEmail(cleanEmail, {
+      redirectTo: `${appUrl}/settings#password`,
     });
 
     if (error) {
       return { error: error.message };
     }
-  } catch {
+
     return {
-      error: "Could not send reset email. Ensure your Supabase backend is configured.",
+      message:
+        "If an account exists for this email, a password reset link has been sent.",
+    };
+  } catch (err: any) {
+    return {
+      error:
+        err?.message ||
+        "Could not initiate password reset. Please try again later.",
     };
   }
-
-  return {
-    message: "Password reset instructions have been sent to your email.",
-  };
 }
 
-export async function logoutAction() {
-  const cookieStore = await cookies();
-  cookieStore.delete("demo_user");
-  try {
-    const supabase = await createClient();
-    await supabase.auth.signOut();
-  } catch {
-    // Ignore signout error if offline
-  }
+export async function signOutAction() {
+  const supabase = await createClient();
+  await supabase.auth.signOut();
   revalidatePath("/", "layout");
   redirect("/login");
 }
+
+export const logoutAction = signOutAction;

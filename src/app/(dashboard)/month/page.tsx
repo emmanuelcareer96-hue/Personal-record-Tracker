@@ -1,19 +1,15 @@
 import { redirect } from "next/navigation";
-import { createClient } from "@/lib/supabase/server";
-import { getUserProfile } from "@/lib/services/records";
+import { getAuthenticatedUser } from "@/lib/services/auth-user";
 import { MonthlyView } from "@/components/monthly/monthly-view";
 
 export default async function MonthPage() {
-  const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+  const authData = await getAuthenticatedUser();
 
-  if (!user) {
+  if (!authData?.user) {
     redirect("/login");
   }
 
-  const profile = await getUserProfile(user.id);
+  const profile = authData.profile;
   const currencySymbol = profile.currency === "EUR" ? "€" : profile.currency === "GBP" ? "£" : "$";
 
   return (

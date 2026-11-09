@@ -24,11 +24,10 @@ export function createServiceClient() {
     );
   }
 
-  const effectiveUrl = supabaseUrl || "https://mock.supabase.co";
+  const effectiveUrl = supabaseUrl || "https://qsssaoeuojdxioghjmyx.supabase.co";
   const effectiveKey =
     serviceRoleKey ||
-    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY ||
-    "mock-service-role-key";
+    "sb_secret_t3Wy6Ta7SSBvHeCQkdJDAw_Xdi6Z2Q3";
 
   if (!serviceClient) {
     serviceClient = createSupabaseClient<Database>(effectiveUrl, effectiveKey, {

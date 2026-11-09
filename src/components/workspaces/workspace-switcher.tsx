@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import { useState, useEffect } from "react";
+import { useRouter } from "next/navigation";
 import { ChevronDown, Check, Plus, Building2, Home } from "lucide-react";
 import Link from "next/link";
 
@@ -12,6 +13,7 @@ interface Workspace {
 }
 
 export function WorkspaceSwitcher() {
+  const router = useRouter();
   const [workspaces, setWorkspaces] = useState<Workspace[]>([]);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [isOpen, setIsOpen] = useState(false);
@@ -37,7 +39,7 @@ export function WorkspaceSwitcher() {
       localStorage.removeItem("prt_active_workspace");
     }
     setIsOpen(false);
-    window.location.reload();
+    router.refresh();
   };
 
   const activeWs = workspaces.find((w) => w.id === selectedId);

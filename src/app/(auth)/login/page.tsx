@@ -7,8 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { useToast } from "@/components/ui/toast";
 import { GoogleSignInButton } from "@/components/auth/google-sign-in-button";
-import { loginAction, demoLoginAction } from "../actions";
-import { Sparkles } from "lucide-react";
+import { loginAction } from "../actions";
 
 function LoginForm() {
   const searchParams = useSearchParams();
@@ -99,22 +98,6 @@ function LoginForm() {
           Sign in
         </Button>
       </form>
-
-      {/* 1-Click Instant Demo Login */}
-      <div className="pt-2 border-t border-border/50">
-        <form action={demoLoginAction}>
-          <button
-            type="submit"
-            className="w-full flex items-center justify-center gap-2 py-2 px-3 rounded-md bg-muted/60 hover:bg-muted text-xs font-semibold text-foreground transition-colors border border-border/80"
-          >
-            <Sparkles className="h-3.5 w-3.5 text-amber-500" />
-            <span>⚡ Instant Demo Access (No Setup Needed)</span>
-          </button>
-        </form>
-        <p className="text-[10px] text-muted-foreground text-center mt-1.5">
-          Explore all 5 record types, rollups, heatmap & export immediately
-        </p>
-      </div>
     </div>
   );
 }

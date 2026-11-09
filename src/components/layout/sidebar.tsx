@@ -141,8 +141,12 @@ export function Sidebar({
       )}
 
       <div className="border-t border-border pt-4 px-3 text-[11px] text-muted-foreground flex justify-between">
-        <span>v0.3.0 Pro</span>
-        <Link href="/terms" className="hover:underline">Legal</Link>
+        <span>Personal Records</span>
+        <div className="flex gap-2">
+          <Link href="/privacy" className="hover:underline">Privacy</Link>
+          <span>&bull;</span>
+          <Link href="/terms" className="hover:underline">Terms</Link>
+        </div>
       </div>
     </aside>
   );

@@ -1,5 +1,4 @@
 import { NextResponse } from "next/server";
-import { cookies } from "next/headers";
 import { createClient } from "@/lib/supabase/server";
 import { createServiceClient } from "@/lib/supabase/service";
 
@@ -10,17 +9,6 @@ export async function DELETE() {
       data: { user },
       error: userError,
     } = await supabase.auth.getUser();
-
-    const cookieStore = await cookies();
-    const isDemo = cookieStore.get("demo_user")?.value === "true";
-
-    if (isDemo) {
-      cookieStore.delete("demo_user");
-      return NextResponse.json({
-        success: true,
-        message: "Demo account data reset successfully.",
-      });
-    }
 
     if (userError || !user) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
@@ -45,7 +33,6 @@ export async function DELETE() {
 
     // Sign out session
     await supabase.auth.signOut();
-    cookieStore.delete("demo_user");
 
     return NextResponse.json({
       success: true,

@@ -1,19 +1,15 @@
 import { redirect } from "next/navigation";
-import { createClient } from "@/lib/supabase/server";
+import { getAuthenticatedUser } from "@/lib/services/auth-user";
 import { DailyView } from "@/components/daily/daily-view";
-import { getUserProfile } from "@/lib/services/records";
 
 export default async function TodayPage() {
-  const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+  const authData = await getAuthenticatedUser();
 
-  if (!user) {
+  if (!authData?.user) {
     redirect("/login");
   }
 
-  const profile = await getUserProfile(user.id);
+  const profile = authData.profile;
   const currencySymbol = profile.currency === "EUR" ? "€" : profile.currency === "GBP" ? "£" : "$";
 
   return (

@@ -1,7 +1,6 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 import { Database } from "@/types/database";
-import { isDemoAccessAllowed } from "@/lib/security/demo";
 
 interface CookieToSet {
   name: string;
@@ -10,13 +9,66 @@ interface CookieToSet {
 }
 
 export async function updateSession(request: NextRequest) {
-  let supabaseResponse = NextResponse.next({
-    request,
-  });
+  const pathname = request.nextUrl.pathname;
 
-  const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL || "https://mock.supabase.co";
-  const supabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || "mock-anon-key";
-  const isDemo = isDemoAccessAllowed(request.cookies.get("demo_user")?.value);
+  // 1. Instantly bypass static assets and manifests (0ms latency)
+  const isStatic =
+    pathname.startsWith("/_next") ||
+    pathname.startsWith("/favicon.ico") ||
+    pathname.startsWith("/manifest") ||
+    pathname.startsWith("/robots.txt") ||
+    pathname.startsWith("/sitemap.xml") ||
+    pathname.startsWith("/llms.txt");
+
+  if (isStatic) {
+    return NextResponse.next();
+  }
+
+  // 2. Public marketing routes don't require remote auth checks
+  const isPublicMarketingRoute =
+    pathname === "/" ||
+    pathname.startsWith("/pricing") ||
+    pathname.startsWith("/terms") ||
+    pathname.startsWith("/privacy") ||
+    pathname.startsWith("/features");
+
+  const isAuthRoute =
+    pathname.startsWith("/login") ||
+    pathname.startsWith("/register") ||
+    pathname.startsWith("/forgot-password");
+
+  const isApiRoute = pathname.startsWith("/api");
+
+  // Check if any Supabase session cookie is present
+  const allCookies = request.cookies.getAll();
+  const hasAuthCookie = allCookies.some((c) =>
+    c.name.includes("-auth-token") || c.name.startsWith("sb-")
+  );
+
+  // If user has NO session cookie and is trying to access protected routes,
+  // redirect immediately to /login without doing a remote roundtrip!
+  if (!hasAuthCookie && !isAuthRoute && !isApiRoute && !isPublicMarketingRoute) {
+    const url = request.nextUrl.clone();
+    url.pathname = "/login";
+    url.searchParams.set("redirectTo", pathname);
+    return NextResponse.redirect(url);
+  }
+
+  // If user has NO session cookie and is on a public marketing route, pass through instantly!
+  if (!hasAuthCookie && isPublicMarketingRoute) {
+    return NextResponse.next();
+  }
+
+  // If user has NO session cookie and is on an auth route, pass through instantly!
+  if (!hasAuthCookie && isAuthRoute) {
+    return NextResponse.next();
+  }
+
+  // 3. For users WITH auth cookies or API routes, initialize Supabase SSR client
+  let supabaseResponse = NextResponse.next({ request });
+
+  const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL || "https://qsssaoeuojdxioghjmyx.supabase.co";
+  const supabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || "sb_publishable_SxZP0-RDuAWfz_0kFcy3WQ_wW1QERY9";
 
   const supabase = createServerClient<Database>(supabaseUrl, supabaseAnonKey, {
     cookies: {
@@ -27,9 +79,7 @@ export async function updateSession(request: NextRequest) {
         cookiesToSet.forEach(({ name, value }) =>
           request.cookies.set(name, value)
         );
-        supabaseResponse = NextResponse.next({
-          request,
-        });
+        supabaseResponse = NextResponse.next({ request });
         cookiesToSet.forEach(({ name, value, options }) =>
           supabaseResponse.cookies.set(name, value, options as any)
         );
@@ -38,52 +88,27 @@ export async function updateSession(request: NextRequest) {
   });
 
   let user: any = null;
-  try {
-    const authRes = await supabase.auth.getUser();
-    user = authRes.data?.user || null;
-  } catch {
-    // Connection to Supabase might be unconfigured or offline
+  if (hasAuthCookie) {
+    try {
+      const authRes = await supabase.auth.getUser();
+      user = authRes.data?.user || null;
+    } catch {
+      // Non-blocking on network failure
+    }
   }
 
-  // If user is in Demo Mode, treat as authenticated
-  if (!user && isDemo) {
-    user = {
-      id: "d0000000-0000-0000-0000-000000000001",
-      email: "demo@example.com",
-    };
-  }
-
-  const isAuthRoute =
-    request.nextUrl.pathname.startsWith("/login") ||
-    request.nextUrl.pathname.startsWith("/register") ||
-    request.nextUrl.pathname.startsWith("/forgot-password");
-
-  const isPublicMarketingRoute =
-    request.nextUrl.pathname === "/" ||
-    request.nextUrl.pathname.startsWith("/pricing") ||
-    request.nextUrl.pathname.startsWith("/terms") ||
-    request.nextUrl.pathname.startsWith("/privacy");
-
-  const isApiRoute = request.nextUrl.pathname.startsWith("/api");
-  const isStatic =
-    request.nextUrl.pathname.startsWith("/_next") ||
-    request.nextUrl.pathname.startsWith("/favicon.ico") ||
-    request.nextUrl.pathname.startsWith("/manifest") ||
-    request.nextUrl.pathname.startsWith("/robots.txt") ||
-    request.nextUrl.pathname.startsWith("/sitemap.xml");
-
-  // If unauthenticated and trying to access protected routes, redirect to login
-  if (!user && !isAuthRoute && !isApiRoute && !isStatic && !isPublicMarketingRoute) {
-    const url = request.nextUrl.clone();
-    url.pathname = "/login";
-    url.searchParams.set("redirectTo", request.nextUrl.pathname);
-    return NextResponse.redirect(url);
-  }
-
-  // If authenticated and trying to access login/register, redirect to today
+  // If verified user is on /login or /register, redirect to /today
   if (user && isAuthRoute) {
     const url = request.nextUrl.clone();
     url.pathname = "/today";
+    return NextResponse.redirect(url);
+  }
+
+  // If unauthenticated with invalid/expired cookie on protected route, redirect to /login
+  if (!user && !isAuthRoute && !isApiRoute && !isPublicMarketingRoute) {
+    const url = request.nextUrl.clone();
+    url.pathname = "/login";
+    url.searchParams.set("redirectTo", pathname);
     return NextResponse.redirect(url);
   }
 
