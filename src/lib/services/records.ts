@@ -135,7 +135,7 @@ export async function getUserProfile(userId: string) {
     const supabase = await createClient();
     const { data } = await supabase
       .from("profiles")
-      .select("timezone, week_start_day, currency")
+      .select("timezone, week_start_day, currency, subscription_status, trial_ends_at, plan_id, billing_provider, customer_id")
       .eq("id", userId)
       .single();
 
@@ -144,7 +144,16 @@ export async function getUserProfile(userId: string) {
     // Supabase offline/mock
   }
 
-  return { timezone: "America/New_York", week_start_day: 1, currency: "USD" };
+  return {
+    timezone: "America/New_York",
+    week_start_day: 1,
+    currency: "USD",
+    subscription_status: "trialing",
+    trial_ends_at: null,
+    plan_id: "trial",
+    billing_provider: "stripe",
+    customer_id: null,
+  };
 }
 
 export async function getUserCategories(userId: string, type?: RecordType): Promise<Category[]> {

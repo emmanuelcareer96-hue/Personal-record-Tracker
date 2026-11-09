@@ -5,6 +5,7 @@ import { CategoryManager } from "@/components/settings/category-manager";
 import { ProfileSettingsForm } from "@/components/settings/profile-settings-form";
 import { RecurringRulesManager } from "@/components/settings/recurring-rules-manager";
 import { SecuritySettingsForm } from "@/components/settings/security-settings-form";
+import { BillingSettingsCard } from "@/components/settings/billing-settings-card";
 import { DangerZone } from "@/components/settings/danger-zone";
 
 export default async function SettingsPage() {
@@ -29,6 +30,14 @@ export default async function SettingsPage() {
           Manage your custom categories, automated recurring rules, timezone, currency, and notifications.
         </p>
       </div>
+
+      <BillingSettingsCard
+        subscriptionStatus={(profile as any)?.subscription_status}
+        trialEndsAt={(profile as any)?.trial_ends_at}
+        planId={(profile as any)?.plan_id}
+        billingProvider={(profile as any)?.billing_provider}
+        customerId={(profile as any)?.customer_id}
+      />
 
       <CategoryManager />
 
