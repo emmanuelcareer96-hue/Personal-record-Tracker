@@ -1,7 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { StripeBillingService } from "@/lib/billing/stripe";
-import { LemonSqueezyBillingService } from "@/lib/billing/lemonsqueezy";
 
 export async function POST(req: NextRequest) {
   try {
@@ -17,23 +16,19 @@ export async function POST(req: NextRequest) {
 
     const { data: profile } = await (supabase
       .from("profiles") as any)
-      .select("customer_id, billing_provider")
+      .select("customer_id")
       .eq("id", user.id)
       .single();
 
     const returnUrl = `${req.nextUrl.origin}/settings`;
     const customerId = profile?.customer_id;
-    const provider = profile?.billing_provider || "stripe";
 
     if (!customerId) {
-      return NextResponse.json({ error: "No active customer record found" }, { status: 400 });
+      return NextResponse.json({ error: "No active Stripe customer record found" }, { status: 400 });
     }
 
-    const service = provider === "lemonsqueezy"
-      ? new LemonSqueezyBillingService()
-      : new StripeBillingService();
-
-    const portalUrl = await service.createPortalSession(customerId, returnUrl);
+    const stripeService = new StripeBillingService();
+    const portalUrl = await stripeService.createPortalSession(customerId, returnUrl);
     return NextResponse.json({ url: portalUrl });
   } catch (err: any) {
     return NextResponse.json({ error: err.message }, { status: 500 });

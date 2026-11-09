@@ -5,7 +5,6 @@ import { useState } from "react";
 import Link from "next/link";
 import {
   CreditCard,
-  Globe,
   Sparkles,
   ShieldCheck,
   Clock,
@@ -18,29 +17,19 @@ import { Button } from "@/components/ui/button";
 
 interface BillingSettingsProps {
   subscriptionStatus?: string | null;
-  trialEndsAt?: string | null;
+  daysRemaining?: number;
   planId?: string | null;
-  billingProvider?: string | null;
   customerId?: string | null;
 }
 
 export function BillingSettingsCard({
   subscriptionStatus = "trialing",
-  trialEndsAt,
+  daysRemaining = 14,
   planId,
-  billingProvider = "stripe",
   customerId,
 }: BillingSettingsProps) {
   const [isOpeningPortal, setIsOpeningPortal] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
-
-  // Calculate days remaining if trialing
-  let daysRemaining = 14;
-  if (trialEndsAt) {
-    const end = new Date(trialEndsAt).getTime();
-    const now = Date.now();
-    daysRemaining = Math.max(0, Math.ceil((end - now) / (1000 * 60 * 60 * 24)));
-  }
 
   const handleOpenPortal = async () => {
     setIsOpeningPortal(true);
@@ -130,20 +119,11 @@ export function BillingSettingsCard({
             Payment Gateway
           </div>
           <div className="mt-1 text-sm font-bold text-foreground flex items-center gap-1.5">
-            {billingProvider === "lemonsqueezy" ? (
-              <>
-                <Globe className="h-4 w-4 text-amber-500" />
-                <span>Lemon Squeezy</span>
-              </>
-            ) : (
-              <>
-                <CreditCard className="h-4 w-4 text-indigo-500" />
-                <span>Stripe</span>
-              </>
-            )}
+            <CreditCard className="h-4 w-4 text-indigo-500" />
+            <span>Stripe</span>
           </div>
           <div className="text-[11px] text-muted-foreground mt-0.5">
-            {billingProvider === "lemonsqueezy" ? "PayPal & Global Tax" : "Cards & Apple Pay"}
+            Credit Cards, Apple Pay, Google Pay
           </div>
         </div>
 

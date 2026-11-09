@@ -54,6 +54,16 @@ export function formatDisplayDate(dateStr: string): string {
   }
 }
 
+export function calculateDaysRemaining(trialEndsAt?: string | null): number {
+  if (!trialEndsAt) return 14;
+  try {
+    const end = new Date(trialEndsAt).getTime();
+    return Math.max(0, Math.ceil((end - Date.now()) / (1000 * 60 * 60 * 24)));
+  } catch {
+    return 14;
+  }
+}
+
 /**
  * Formats a short date (e.g. "Nov 6")
  */

@@ -7,6 +7,7 @@ import { RecurringRulesManager } from "@/components/settings/recurring-rules-man
 import { SecuritySettingsForm } from "@/components/settings/security-settings-form";
 import { BillingSettingsCard } from "@/components/settings/billing-settings-card";
 import { DangerZone } from "@/components/settings/danger-zone";
+import { calculateDaysRemaining } from "@/lib/utils/dates";
 
 export default async function SettingsPage() {
   const supabase = await createClient();
@@ -19,6 +20,7 @@ export default async function SettingsPage() {
   }
 
   const profile = await getUserProfile(user.id);
+  const daysRemaining = calculateDaysRemaining((profile as any)?.trial_ends_at);
 
   return (
     <div className="space-y-6">
@@ -33,9 +35,8 @@ export default async function SettingsPage() {
 
       <BillingSettingsCard
         subscriptionStatus={(profile as any)?.subscription_status}
-        trialEndsAt={(profile as any)?.trial_ends_at}
+        daysRemaining={daysRemaining}
         planId={(profile as any)?.plan_id}
-        billingProvider={(profile as any)?.billing_provider}
         customerId={(profile as any)?.customer_id}
       />
 

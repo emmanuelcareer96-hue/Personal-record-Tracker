@@ -1,4 +1,4 @@
-export type BillingProviderType = "stripe" | "lemonsqueezy";
+export type BillingProviderType = "stripe";
 
 export type SubscriptionPlanId = "solo_monthly" | "founder_annual" | "lifetime";
 
@@ -8,7 +8,6 @@ export interface PlanConfig {
   price: number;
   interval: "month" | "year" | "lifetime";
   stripePriceId?: string;
-  lemonVariantId?: string;
 }
 
 export const PLANS: Record<SubscriptionPlanId, PlanConfig> = {
@@ -18,7 +17,6 @@ export const PLANS: Record<SubscriptionPlanId, PlanConfig> = {
     price: 14,
     interval: "month",
     stripePriceId: process.env.STRIPE_PRICE_SOLO_MONTHLY || "price_solo_monthly",
-    lemonVariantId: process.env.LEMON_VARIANT_SOLO_MONTHLY || "variant_solo_monthly",
   },
   founder_annual: {
     id: "founder_annual",
@@ -26,7 +24,6 @@ export const PLANS: Record<SubscriptionPlanId, PlanConfig> = {
     price: 99,
     interval: "year",
     stripePriceId: process.env.STRIPE_PRICE_FOUNDER_ANNUAL || "price_founder_annual",
-    lemonVariantId: process.env.LEMON_VARIANT_FOUNDER_ANNUAL || "variant_founder_annual",
   },
   lifetime: {
     id: "lifetime",
@@ -34,7 +31,6 @@ export const PLANS: Record<SubscriptionPlanId, PlanConfig> = {
     price: 199,
     interval: "lifetime",
     stripePriceId: process.env.STRIPE_PRICE_LIFETIME || "price_lifetime",
-    lemonVariantId: process.env.LEMON_VARIANT_LIFETIME || "variant_lifetime",
   },
 };
 

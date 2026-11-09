@@ -10,7 +10,7 @@ export type RecordType = "task" | "habit" | "time" | "money" | "journal";
 export type RecordStatus = "todo" | "doing" | "done";
 export type PeriodType = "day" | "week" | "month";
 export type WorkspaceRole = "owner" | "admin" | "member" | "viewer";
-export type BillingProvider = "stripe" | "lemonsqueezy";
+export type BillingProvider = "stripe";
 
 export interface Database {
   public: {

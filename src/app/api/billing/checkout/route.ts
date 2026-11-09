@@ -1,13 +1,11 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { StripeBillingService } from "@/lib/billing/stripe";
-import { LemonSqueezyBillingService } from "@/lib/billing/lemonsqueezy";
 import { SubscriptionPlanId } from "@/lib/billing/types";
 import { z } from "zod";
 
 const CheckoutSchema = z.object({
   planId: z.enum(["solo_monthly", "founder_annual", "lifetime"]),
-  provider: z.enum(["stripe", "lemonsqueezy"]).default("stripe"),
 });
 
 export async function POST(req: NextRequest) {
@@ -31,16 +29,13 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    const { planId, provider } = parsed.data;
+    const { planId } = parsed.data;
     const origin = req.nextUrl.origin;
     const successUrl = `${origin}/today?upgraded=true`;
     const cancelUrl = `${origin}/pricing?canceled=true`;
 
-    const service = provider === "lemonsqueezy"
-      ? new LemonSqueezyBillingService()
-      : new StripeBillingService();
-
-    const result = await service.createCheckoutSession({
+    const stripeService = new StripeBillingService();
+    const result = await stripeService.createCheckoutSession({
       userId: user.id,
       userEmail: user.email || "user@example.com",
       planId: planId as SubscriptionPlanId,

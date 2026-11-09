@@ -68,8 +68,8 @@ export default function PricingPage() {
       a: "No. You can create an account and immediately track your tasks, habits, time, money, and reflections for 14 days without entering credit card details.",
     },
     {
-      q: "Which payment gateways do you accept?",
-      a: "We support both Stripe (Credit/Debit Card, Apple Pay, Google Pay) and Lemon Squeezy (PayPal, global VAT and local sales tax compliance in 100+ countries). Choose whichever you prefer at checkout.",
+      q: "Which payment methods do you accept?",
+      a: "We process payments securely through Stripe. We accept all major credit and debit cards (Visa, Mastercard, American Express, Discover), plus Apple Pay and Google Pay.",
     },
     {
       q: "How does the Calendar sync work?",
@@ -203,8 +203,8 @@ export default function PricingPage() {
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-6 py-8 border-y border-border/50 text-center mb-16">
           <div className="flex flex-col items-center p-3">
             <Shield className="h-5 w-5 text-emerald-500 mb-2" />
-            <h4 className="text-sm font-semibold text-foreground">Dual Gateway Support</h4>
-            <p className="text-xs text-muted-foreground mt-1">Pay with Stripe (Cards/Apple Pay) or Lemon Squeezy (PayPal/Global Tax).</p>
+            <h4 className="text-sm font-semibold text-foreground">Stripe Verified Checkout</h4>
+            <p className="text-xs text-muted-foreground mt-1">Bank-grade 256-bit SSL encryption. Apple Pay, Google Pay & Cards.</p>
           </div>
           <div className="flex flex-col items-center p-3">
             <Zap className="h-5 w-5 text-amber-500 mb-2" />
