@@ -104,6 +104,40 @@ describe("Record Payload Validations", () => {
       })
     ).toThrow();
   });
+
+  it("handles category_id gracefully (UUID, empty string, or legacy slug)", () => {
+    // Valid UUID
+    const rec1 = createRecordSchema.parse({
+      type: "task",
+      title: "Test with UUID",
+      category_id: "a0000000-0000-0000-0000-000000000001",
+    });
+    expect(rec1.category_id).toBe("a0000000-0000-0000-0000-000000000001");
+
+    // Empty string coerces to null without throwing
+    const rec2 = createRecordSchema.parse({
+      type: "task",
+      title: "Test with empty string",
+      category_id: "",
+    });
+    expect(rec2.category_id).toBeNull();
+
+    // Legacy slug coerces to null without throwing invalid_string error
+    const rec3 = createRecordSchema.parse({
+      type: "task",
+      title: "Test with legacy slug",
+      category_id: "cat-work",
+    });
+    expect(rec3.category_id).toBeNull();
+
+    // Null or undefined
+    const rec4 = createRecordSchema.parse({
+      type: "task",
+      title: "Test with null",
+      category_id: null,
+    });
+    expect(rec4.category_id).toBeNull();
+  });
 });
 
 describe("Category and Profile Validations", () => {

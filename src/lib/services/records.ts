@@ -8,15 +8,15 @@ import { toZonedTime } from "date-fns-tz";
 export const DEMO_USER_ID = "d0000000-0000-0000-0000-000000000001";
 
 export const DEFAULT_CATEGORIES: Category[] = [
-  { id: "cat-work", user_id: DEMO_USER_ID, type: "task", name: "Work Projects", color: "#3b82f6", is_archived: false, created_at: "2026-11-01T00:00:00Z", updated_at: "2026-11-01T00:00:00Z" },
-  { id: "cat-personal", user_id: DEMO_USER_ID, type: "task", name: "Personal Errands", color: "#10b981", is_archived: false, created_at: "2026-11-01T00:00:00Z", updated_at: "2026-11-01T00:00:00Z" },
-  { id: "cat-health", user_id: DEMO_USER_ID, type: "habit", name: "Fitness & Health", color: "#ef4444", is_archived: false, created_at: "2026-11-01T00:00:00Z", updated_at: "2026-11-01T00:00:00Z" },
-  { id: "cat-reading", user_id: DEMO_USER_ID, type: "habit", name: "Reading & Learning", color: "#8b5cf6", is_archived: false, created_at: "2026-11-01T00:00:00Z", updated_at: "2026-11-01T00:00:00Z" },
-  { id: "cat-code", user_id: DEMO_USER_ID, type: "time", name: "Deep Coding", color: "#06b6d4", is_archived: false, created_at: "2026-11-01T00:00:00Z", updated_at: "2026-11-01T00:00:00Z" },
-  { id: "cat-meeting", user_id: DEMO_USER_ID, type: "time", name: "Team Syncs", color: "#f59e0b", is_archived: false, created_at: "2026-11-01T00:00:00Z", updated_at: "2026-11-01T00:00:00Z" },
-  { id: "cat-food", user_id: DEMO_USER_ID, type: "money", name: "Food & Dining", color: "#f97316", is_archived: false, created_at: "2026-11-01T00:00:00Z", updated_at: "2026-11-01T00:00:00Z" },
-  { id: "cat-salary", user_id: DEMO_USER_ID, type: "money", name: "Salary & Consulting", color: "#16a34a", is_archived: false, created_at: "2026-11-01T00:00:00Z", updated_at: "2026-11-01T00:00:00Z" },
-  { id: "cat-journal", user_id: DEMO_USER_ID, type: "journal", name: "Daily Reflection", color: "#a855f7", is_archived: false, created_at: "2026-11-01T00:00:00Z", updated_at: "2026-11-01T00:00:00Z" },
+  { id: "a0000000-0000-0000-0000-000000000001", user_id: DEMO_USER_ID, type: "task", name: "Work Projects", color: "#3b82f6", is_archived: false, created_at: "2026-11-01T00:00:00Z", updated_at: "2026-11-01T00:00:00Z" },
+  { id: "a0000000-0000-0000-0000-000000000002", user_id: DEMO_USER_ID, type: "task", name: "Personal Errands", color: "#10b981", is_archived: false, created_at: "2026-11-01T00:00:00Z", updated_at: "2026-11-01T00:00:00Z" },
+  { id: "a0000000-0000-0000-0000-000000000003", user_id: DEMO_USER_ID, type: "habit", name: "Fitness & Health", color: "#ef4444", is_archived: false, created_at: "2026-11-01T00:00:00Z", updated_at: "2026-11-01T00:00:00Z" },
+  { id: "a0000000-0000-0000-0000-000000000004", user_id: DEMO_USER_ID, type: "habit", name: "Reading & Learning", color: "#8b5cf6", is_archived: false, created_at: "2026-11-01T00:00:00Z", updated_at: "2026-11-01T00:00:00Z" },
+  { id: "a0000000-0000-0000-0000-000000000005", user_id: DEMO_USER_ID, type: "time", name: "Deep Coding", color: "#06b6d4", is_archived: false, created_at: "2026-11-01T00:00:00Z", updated_at: "2026-11-01T00:00:00Z" },
+  { id: "a0000000-0000-0000-0000-000000000006", user_id: DEMO_USER_ID, type: "time", name: "Team Syncs", color: "#f59e0b", is_archived: false, created_at: "2026-11-01T00:00:00Z", updated_at: "2026-11-01T00:00:00Z" },
+  { id: "a0000000-0000-0000-0000-000000000007", user_id: DEMO_USER_ID, type: "money", name: "Food & Dining", color: "#f97316", is_archived: false, created_at: "2026-11-01T00:00:00Z", updated_at: "2026-11-01T00:00:00Z" },
+  { id: "a0000000-0000-0000-0000-000000000008", user_id: DEMO_USER_ID, type: "money", name: "Salary & Consulting", color: "#16a34a", is_archived: false, created_at: "2026-11-01T00:00:00Z", updated_at: "2026-11-01T00:00:00Z" },
+  { id: "a0000000-0000-0000-0000-000000000009", user_id: DEMO_USER_ID, type: "journal", name: "Daily Reflection", color: "#a855f7", is_archived: false, created_at: "2026-11-01T00:00:00Z", updated_at: "2026-11-01T00:00:00Z" },
 ];
 
 function generateSeedDemoRecords(): EnrichedRecord[] {
@@ -34,7 +34,7 @@ function generateSeedDemoRecords(): EnrichedRecord[] {
       id: `seed-task-1-${offset}`,
       user_id: DEMO_USER_ID,
       type: "task",
-      category_id: "cat-work",
+      category_id: DEFAULT_CATEGORIES[0].id,
       occurred_at: ts,
       title: offset === 0 ? "Review project deliverables" : `Complete sprint sprint task #${offset}`,
       numeric_value: null,
@@ -52,7 +52,7 @@ function generateSeedDemoRecords(): EnrichedRecord[] {
       id: `seed-habit-${offset}`,
       user_id: DEMO_USER_ID,
       type: "habit",
-      category_id: "cat-health",
+      category_id: DEFAULT_CATEGORIES[2].id,
       occurred_at: `${dateStr}T08:00:00.000Z`,
       title: "Morning 30-min Workout",
       numeric_value: 1,
@@ -70,7 +70,7 @@ function generateSeedDemoRecords(): EnrichedRecord[] {
       id: `seed-time-${offset}`,
       user_id: DEMO_USER_ID,
       type: "time",
-      category_id: "cat-code",
+      category_id: DEFAULT_CATEGORIES[4].id,
       occurred_at: `${dateStr}T14:00:00.000Z`,
       title: "Core feature development",
       numeric_value: 90 + (offset % 4) * 30,
@@ -89,7 +89,7 @@ function generateSeedDemoRecords(): EnrichedRecord[] {
         id: `seed-money-${offset}`,
         user_id: DEMO_USER_ID,
         type: "money",
-        category_id: "cat-food",
+        category_id: DEFAULT_CATEGORIES[6].id,
         occurred_at: `${dateStr}T12:30:00.000Z`,
         title: "Team lunch & coffee",
         numeric_value: 18.5 + (offset % 5) * 4,
@@ -109,7 +109,7 @@ function generateSeedDemoRecords(): EnrichedRecord[] {
         id: `seed-journal-${offset}`,
         user_id: DEMO_USER_ID,
         type: "journal",
-        category_id: "cat-journal",
+        category_id: DEFAULT_CATEGORIES[8].id,
         occurred_at: `${dateStr}T20:00:00.000Z`,
         title: `Evening reflection - Day ${offset}`,
         numeric_value: null,
@@ -173,6 +173,31 @@ export async function getUserCategories(userId: string, type?: RecordType): Prom
     const { data, error } = await query;
     if (!error && data && data.length > 0) {
       return data as Category[];
+    }
+
+    // If user has no categories in database, seed starter categories immediately
+    if (!error && (!data || data.length === 0)) {
+      const starters = [
+        { user_id: userId, type: "task", name: "Work Projects", color: "#3b82f6" },
+        { user_id: userId, type: "task", name: "Personal Errands", color: "#10b981" },
+        { user_id: userId, type: "habit", name: "Fitness & Health", color: "#ef4444" },
+        { user_id: userId, type: "habit", name: "Reading & Learning", color: "#8b5cf6" },
+        { user_id: userId, type: "time", name: "Deep Work", color: "#06b6d4" },
+        { user_id: userId, type: "time", name: "Team Syncs", color: "#f59e0b" },
+        { user_id: userId, type: "money", name: "Food & Dining", color: "#f97316" },
+        { user_id: userId, type: "money", name: "Salary & Consulting", color: "#16a34a" },
+        { user_id: userId, type: "journal", name: "Daily Reflection", color: "#a855f7" },
+      ];
+      const { data: inserted } = await (supabase.from("categories") as any)
+        .insert(starters)
+        .select();
+
+      if (inserted && inserted.length > 0) {
+        if (type) {
+          return inserted.filter((c: any) => c.type === type) as Category[];
+        }
+        return inserted as Category[];
+      }
     }
   } catch {
     // Fallback to defaults
@@ -401,6 +426,40 @@ export async function createNewRecord(
 ): Promise<EnrichedRecord> {
   const parsed = createRecordSchema.parse(rawInput);
   const occurredAt = parsed.occurred_at || new Date().toISOString();
+  let resolvedCategoryId = parsed.category_id || null;
+
+  // If category_id was not a UUID but rawInput had a string slug (like "cat-work"), attempt to map it
+  if (!resolvedCategoryId && typeof (rawInput as any).category_id === "string") {
+    const rawCat = (rawInput as any).category_id.trim();
+    if (rawCat) {
+      const slugMap: Record<string, string> = {
+        "cat-work": "Work Projects",
+        "cat-personal": "Personal Errands",
+        "cat-health": "Fitness & Health",
+        "cat-reading": "Reading & Learning",
+        "cat-code": "Deep Work",
+        "cat-meeting": "Team Syncs",
+        "cat-food": "Food & Dining",
+        "cat-salary": "Salary & Consulting",
+        "cat-journal": "Daily Reflection",
+      };
+      const targetName = slugMap[rawCat] || rawCat;
+      try {
+        const supabase = await createClient();
+        const { data: match } = await (supabase.from("categories") as any)
+          .select("id")
+          .eq("user_id", userId)
+          .ilike("name", targetName)
+          .limit(1)
+          .maybeSingle();
+        if (match?.id) {
+          resolvedCategoryId = match.id;
+        }
+      } catch {
+        // Ignored
+      }
+    }
+  }
 
   try {
     const supabase = await createClient();
@@ -409,7 +468,7 @@ export async function createNewRecord(
       .insert({
         user_id: userId,
         type: parsed.type,
-        category_id: parsed.category_id || null,
+        category_id: resolvedCategoryId,
         occurred_at: occurredAt,
         title: parsed.title.trim(),
         numeric_value: parsed.numeric_value !== undefined ? parsed.numeric_value : null,
@@ -433,12 +492,12 @@ export async function createNewRecord(
   }
 
   // Insert into in-memory store
-  const matchedCat = DEFAULT_CATEGORIES.find((c) => c.id === parsed.category_id) || null;
+  const matchedCat = DEFAULT_CATEGORIES.find((c) => c.id === resolvedCategoryId) || null;
   const newRec: EnrichedRecord = {
     id: `local-rec-${Date.now()}-${Math.random().toString(36).substring(2, 7)}`,
     user_id: userId,
     type: parsed.type,
-    category_id: parsed.category_id || null,
+    category_id: resolvedCategoryId,
     occurred_at: occurredAt,
     title: parsed.title.trim(),
     numeric_value: parsed.numeric_value !== undefined ? parsed.numeric_value : null,

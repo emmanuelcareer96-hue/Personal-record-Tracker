@@ -1,5 +1,23 @@
 import { z } from "zod";
 
+const uuidRegex = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+export const categoryIdSchema = z.preprocess((val) => {
+  if (val === null || val === undefined) return null;
+  if (typeof val === "string") {
+    const trimmed = val.trim();
+    if (trimmed === "" || trimmed === "none" || trimmed === "null" || trimmed === "undefined") {
+      return null;
+    }
+    if (uuidRegex.test(trimmed)) {
+      return trimmed;
+    }
+    // If a legacy mock or invalid slug (e.g. "cat-work") is provided, coerce to null rather than failing
+    return null;
+  }
+  return null;
+}, z.string().uuid().nullable().optional());
+
 export const taskPayloadSchema = z.object({
   priority: z.enum(["low", "medium", "high"]).default("medium"),
   due_date: z.string().datetime().nullable().optional(),
@@ -30,7 +48,7 @@ export const journalPayloadSchema = z.object({
 
 export const createRecordSchema = z.object({
   type: z.enum(["task", "habit", "time", "money", "journal"]),
-  category_id: z.string().uuid().nullable().optional(),
+  category_id: categoryIdSchema,
   occurred_at: z.string().datetime().optional(),
   title: z.string().min(1, "Title is required").max(255),
   numeric_value: z.number().min(0, "Value cannot be negative").nullable().optional(),
