@@ -101,6 +101,25 @@ export class StripeBillingService implements BillingService {
     return returnUrl;
   }
 
+  async retrieveCheckoutSession(sessionId: string): Promise<any> {
+    if (this.secretKey && !this.secretKey.startsWith("mock_")) {
+      const res = await fetch(`https://api.stripe.com/v1/checkout/sessions/${sessionId}`, {
+        headers: {
+          Authorization: `Bearer ${this.secretKey}`,
+        },
+      });
+
+      if (!res.ok) {
+        const err = await res.json();
+        throw new Error(err.error?.message || "Failed to retrieve checkout session");
+      }
+
+      return await res.json();
+    }
+
+    return null;
+  }
+
   verifyWebhookSignature(payload: string, signatureHeader: string, secret: string): boolean {
     if (!signatureHeader || !secret) return false;
 

@@ -16,6 +16,7 @@ interface DailyViewProps {
   initialDate?: string;
   userTimezone?: string;
   currency?: string;
+  upgradedBanner?: boolean;
 }
 
 const emptyMetrics: DayMetrics = {
@@ -30,6 +31,7 @@ export function DailyView({
   initialDate,
   userTimezone = "UTC",
   currency = "$",
+  upgradedBanner = false,
 }: DailyViewProps) {
   const { addToast } = useToast();
   const todayDate = React.useMemo(() => getTodayDateInTimezone(userTimezone), [userTimezone]);
@@ -141,6 +143,20 @@ export function DailyView({
 
   return (
     <div className="space-y-6">
+      {upgradedBanner && (
+        <div className="rounded-xl border border-emerald-500/30 bg-emerald-500/10 p-4 text-emerald-400 flex items-center justify-between animate-in fade-in-50">
+          <div className="flex items-center gap-3">
+            <div className="w-8 h-8 rounded-lg bg-emerald-500/20 flex items-center justify-center text-emerald-400">
+              <Sparkles className="w-4 h-4" />
+            </div>
+            <div>
+              <p className="font-semibold text-sm text-foreground">🎉 Welcome to Pro! Your subscription is active</p>
+              <p className="text-xs text-muted-foreground">Thank you for subscribing! Your account now has full access to all unlimited features.</p>
+            </div>
+          </div>
+        </div>
+      )}
+
       {/* 1. Date Navigator */}
       <DateNavigator
         currentDate={selectedDate}

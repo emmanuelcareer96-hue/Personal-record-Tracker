@@ -31,7 +31,7 @@ export async function POST(req: NextRequest) {
 
     const { planId } = parsed.data;
     const origin = req.nextUrl.origin;
-    const successUrl = `${origin}/today?upgraded=true`;
+    const successUrl = `${origin}/today?upgraded=true&session_id={CHECKOUT_SESSION_ID}`;
     const cancelUrl = `${origin}/pricing?canceled=true`;
 
     const stripeService = new StripeBillingService();
