@@ -94,6 +94,11 @@ export const metadata: Metadata = {
     ],
   },
   manifest: "/manifest.webmanifest",
+  verification: {
+    other: {
+      "msvalidate.01": "CC0309D51C2FC224CBB2D7484079EDB7",
+    },
+  },
 };
 
 const jsonLdSchema = {
