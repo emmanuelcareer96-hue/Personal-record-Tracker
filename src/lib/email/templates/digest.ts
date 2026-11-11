@@ -16,7 +16,7 @@ export function generateDigestHtml({
   periodEnd,
   metrics,
   currency = "USD",
-  dashboardUrl = process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000",
+  dashboardUrl = process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3030",
 }: DigestTemplateData): string {
   const periodLabel = periodType === "week" ? "Weekly Summary" : "Monthly Summary";
   const viewUrl = `${dashboardUrl}/${periodType}`;

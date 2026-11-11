@@ -228,7 +228,7 @@ export async function forgotPasswordAction(formData: FormData) {
 
   try {
     const supabase = await createClient();
-    const appUrl = process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000";
+    const appUrl = process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3030";
     const { error } = await supabase.auth.resetPasswordForEmail(cleanEmail, {
       redirectTo: `${appUrl}/settings#password`,
     });
