@@ -23,6 +23,7 @@ export function MobileNav({ onOpenQuickAdd }: MobileNavProps) {
     >
       <Link
         href="/today"
+        prefetch={true}
         className={twMerge(
           clsx(
             "flex flex-col items-center justify-center gap-1 w-14 py-1 text-[10px] font-medium transition-colors",
@@ -38,6 +39,7 @@ export function MobileNav({ onOpenQuickAdd }: MobileNavProps) {
 
       <Link
         href="/week"
+        prefetch={true}
         className={twMerge(
           clsx(
             "flex flex-col items-center justify-center gap-1 w-14 py-1 text-[10px] font-medium transition-colors",
@@ -62,6 +64,7 @@ export function MobileNav({ onOpenQuickAdd }: MobileNavProps) {
 
       <Link
         href="/month"
+        prefetch={true}
         className={twMerge(
           clsx(
             "flex flex-col items-center justify-center gap-1 w-14 py-1 text-[10px] font-medium transition-colors",
@@ -77,6 +80,7 @@ export function MobileNav({ onOpenQuickAdd }: MobileNavProps) {
 
       <Link
         href="/settings"
+        prefetch={true}
         className={twMerge(
           clsx(
             "flex flex-col items-center justify-center gap-1 w-14 py-1 text-[10px] font-medium transition-colors",

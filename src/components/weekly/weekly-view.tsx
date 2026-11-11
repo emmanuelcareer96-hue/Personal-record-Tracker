@@ -38,16 +38,28 @@ export function WeeklyView({
   const [periodEnd, setPeriodEnd] = React.useState<string>(currentDate);
   const [metrics, setMetrics] = React.useState<PeriodSummaryMetrics>(defaultMetrics);
   const [prevMetrics, setPrevMetrics] = React.useState<PeriodSummaryMetrics | null>(null);
+  const weekCacheRef = React.useRef<Map<string, { bounds: { periodStart: string; periodEnd: string }; summary?: { metrics: PeriodSummaryMetrics }; prevSummary?: { metrics: PeriodSummaryMetrics } }>>(new Map());
 
   const fetchWeekData = React.useCallback(
-    async (dateStr: string) => {
-      setIsLoading(true);
+    async (dateStr: string, forceFresh = false) => {
+      const cached = weekCacheRef.current.get(dateStr);
+      if (cached && !forceFresh) {
+        setPeriodStart(cached.bounds.periodStart);
+        setPeriodEnd(cached.bounds.periodEnd);
+        setMetrics(cached.summary?.metrics || defaultMetrics);
+        setPrevMetrics(cached.prevSummary?.metrics || null);
+        setIsLoading(false);
+      } else {
+        setIsLoading(true);
+      }
+
       try {
         const res = await fetch(`/api/rollups?period_type=week&date=${dateStr}`);
         if (!res.ok) {
           throw new Error("Failed to load weekly rollup");
         }
         const data = await res.json();
+        weekCacheRef.current.set(dateStr, data);
         setPeriodStart(data.bounds.periodStart);
         setPeriodEnd(data.bounds.periodEnd);
         setMetrics(data.summary?.metrics || defaultMetrics);

@@ -27,12 +27,16 @@ export function RecordsTable() {
   const fetchRecords = React.useCallback(async () => {
     setIsLoading(true);
     try {
-      // Query all historical records for user
-      const res = await fetch("/api/records?all=true&limit=200");
-      // Also fetch all categories
-      const catRes = await fetch("/api/categories");
-      const catData = await catRes.json();
-      if (Array.isArray(catData)) setCategories(catData);
+      // Query all historical records and categories concurrently
+      const [res, catRes] = await Promise.all([
+        fetch("/api/records?all=true&limit=200"),
+        fetch("/api/categories"),
+      ]);
+
+      if (catRes.ok) {
+        const catData = await catRes.json();
+        if (Array.isArray(catData)) setCategories(catData);
+      }
 
       if (res.ok) {
         const data = await res.json();

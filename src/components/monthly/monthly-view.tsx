@@ -38,16 +38,27 @@ export function MonthlyView({
   const [metrics, setMetrics] = React.useState<PeriodSummaryMetrics>(defaultMetrics);
   const [prevMetrics, setPrevMetrics] = React.useState<PeriodSummaryMetrics | null>(null);
   const [heatmapData, setHeatmapData] = React.useState<{ [date: string]: any }>({});
+  const monthCacheRef = React.useRef<Map<string, { summary?: { metrics: PeriodSummaryMetrics }; prevSummary?: { metrics: PeriodSummaryMetrics }; heatmap?: { [date: string]: any } }>>(new Map());
 
   const fetchMonthData = React.useCallback(
-    async (dateStr: string) => {
-      setIsLoading(true);
+    async (dateStr: string, forceFresh = false) => {
+      const cached = monthCacheRef.current.get(dateStr);
+      if (cached && !forceFresh) {
+        setMetrics(cached.summary?.metrics || defaultMetrics);
+        setPrevMetrics(cached.prevSummary?.metrics || null);
+        setHeatmapData(cached.heatmap || {});
+        setIsLoading(false);
+      } else {
+        setIsLoading(true);
+      }
+
       try {
         const res = await fetch(`/api/rollups?period_type=month&date=${dateStr}`);
         if (!res.ok) {
           throw new Error("Failed to load monthly rollup");
         }
         const data = await res.json();
+        monthCacheRef.current.set(dateStr, data);
         setMetrics(data.summary?.metrics || defaultMetrics);
         setPrevMetrics(data.prevSummary?.metrics || null);
         setHeatmapData(data.heatmap || {});

@@ -40,22 +40,34 @@ export function DailyView({
   const [records, setRecords] = React.useState<EnrichedRecord[]>([]);
   const [metrics, setMetrics] = React.useState<DayMetrics>(emptyMetrics);
   const [isLoading, setIsLoading] = React.useState(true);
+  const cacheRef = React.useRef<Map<string, { records: EnrichedRecord[]; metrics: DayMetrics }>>(new Map());
 
   // Modals state
   const [isQuickAddOpen, setIsQuickAddOpen] = React.useState(false);
   const [editingRecord, setEditingRecord] = React.useState<EnrichedRecord | null>(null);
 
   const fetchDayData = React.useCallback(
-    async (dateStr: string) => {
-      setIsLoading(true);
+    async (dateStr: string, forceFresh = false) => {
+      const cached = cacheRef.current.get(dateStr);
+      if (cached && !forceFresh) {
+        setRecords(cached.records);
+        setMetrics(cached.metrics);
+        setIsLoading(false);
+      } else {
+        setIsLoading(true);
+      }
+
       try {
         const res = await fetch(`/api/records?date=${dateStr}`);
         if (!res.ok) {
           throw new Error("Failed to load records for date");
         }
         const data = await res.json();
-        setRecords(data.records || []);
-        setMetrics(data.metrics || emptyMetrics);
+        const freshRecords = data.records || [];
+        const freshMetrics = data.metrics || emptyMetrics;
+        cacheRef.current.set(dateStr, { records: freshRecords, metrics: freshMetrics });
+        setRecords(freshRecords);
+        setMetrics(freshMetrics);
       } catch (err: any) {
         console.error(err);
         addToast({
@@ -77,7 +89,8 @@ export function DailyView({
   // Listen to global recordCreated events
   React.useEffect(() => {
     function handleRecordCreated() {
-      fetchDayData(selectedDate);
+      cacheRef.current.delete(selectedDate);
+      fetchDayData(selectedDate, true);
     }
     window.addEventListener("recordCreated", handleRecordCreated);
     return () => window.removeEventListener("recordCreated", handleRecordCreated);
@@ -103,10 +116,12 @@ export function DailyView({
         throw new Error("Failed to toggle status");
       }
 
-      fetchDayData(selectedDate);
+      cacheRef.current.delete(selectedDate);
+      fetchDayData(selectedDate, true);
     } catch (err: any) {
       // Revert on failure
-      fetchDayData(selectedDate);
+      cacheRef.current.delete(selectedDate);
+      fetchDayData(selectedDate, true);
       addToast({
         type: "error",
         title: "Could not update status",
@@ -131,7 +146,8 @@ export function DailyView({
       }
 
       addToast({ type: "success", title: "Record deleted" });
-      fetchDayData(selectedDate);
+      cacheRef.current.delete(selectedDate);
+      fetchDayData(selectedDate, true);
     } catch (err: any) {
       addToast({
         type: "error",
