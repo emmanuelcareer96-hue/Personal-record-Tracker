@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { z } from "zod";
-import { getLocalDateStr } from "@/lib/utils/dates";
+import { createNewRecord, getUserProfile } from "@/lib/services/records";
 
 const RecordItemSchema = z.object({
   type: z.enum(["task", "habit", "time", "money", "journal"]),
@@ -39,6 +39,8 @@ export async function POST(req: NextRequest) {
     }
 
     const items = parsed.data.records;
+    const profile = await getUserProfile(user.id);
+    const timezone = profile.timezone || "UTC";
 
     // Fetch existing categories for user
     const { data: existingCategories } = await (supabase
@@ -53,9 +55,7 @@ export async function POST(req: NextRequest) {
       }
     }
 
-    // Insert any missing categories needed
-    const recordsToInsert = [];
-    let earliestDate = "9999-12-31";
+    const createdRecords = [];
 
     for (const item of items) {
       let categoryId: string | null = null;
@@ -66,70 +66,51 @@ export async function POST(req: NextRequest) {
         if (categoryMap.has(key)) {
           categoryId = categoryMap.get(key)!;
         } else {
-          // Create new category
-          const { data: newCat } = await (supabase
-            .from("categories") as any)
-            .insert({
-              user_id: user.id,
-              workspace_id: item.workspace_id || null,
-              type: item.type,
-              name: catName,
-              color: "#6366F1",
-            })
-            .select("id")
-            .single();
+          try {
+            const { data: newCat } = await (supabase
+              .from("categories") as any)
+              .insert({
+                user_id: user.id,
+                workspace_id: item.workspace_id || null,
+                type: item.type,
+                name: catName,
+                color: "#6366F1",
+              })
+              .select("id")
+              .maybeSingle();
 
-          if (newCat) {
-            categoryId = (newCat as any).id;
-            categoryMap.set(key, (newCat as any).id);
+            if (newCat?.id) {
+              categoryId = newCat.id;
+              categoryMap.set(key, newCat.id);
+            }
+          } catch {
+            // Category creation failed non-fatally; proceed without category
           }
         }
       }
 
-      const dateStr = getLocalDateStr(item.occurred_at);
-      if (dateStr < earliestDate) {
-        earliestDate = dateStr;
-      }
+      const rec = await createNewRecord(
+        user.id,
+        {
+          type: item.type,
+          title: item.title,
+          occurred_at: item.occurred_at,
+          numeric_value: item.numeric_value ?? null,
+          unit: item.unit ?? null,
+          status: item.type === "task" ? "done" : null,
+          category_id: categoryId,
+          payload: {},
+        },
+        timezone
+      );
 
-      recordsToInsert.push({
-        user_id: user.id,
-        workspace_id: item.workspace_id || null,
-        type: item.type,
-        category_id: categoryId,
-        occurred_at: item.occurred_at,
-        title: item.title,
-        numeric_value: item.numeric_value ?? null,
-        unit: item.unit ?? null,
-        status: item.type === "task" ? "done" : null,
-        payload: {},
-      });
-    }
-
-    const { data: insertedRecords, error: insertError } = await supabase
-      .from("records")
-      .insert(recordsToInsert as any)
-      .select();
-
-    if (insertError) {
-      return NextResponse.json({ error: insertError.message }, { status: 500 });
-    }
-
-    // Trigger rollup recalculation from earliest affected date
-    if (earliestDate !== "9999-12-31") {
-      try {
-        await (supabase.rpc as any)("recompute_summaries_from", {
-          p_user_id: user.id,
-          p_start_date: earliestDate,
-        });
-      } catch {
-        // Rollup error is non-fatal to save
-      }
+      createdRecords.push(rec);
     }
 
     return NextResponse.json({
       success: true,
-      count: insertedRecords?.length || 0,
-      records: insertedRecords,
+      count: createdRecords.length,
+      records: createdRecords,
     });
   } catch (err: any) {
     return NextResponse.json(

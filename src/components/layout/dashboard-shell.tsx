@@ -51,9 +51,14 @@ export function DashboardShell({
         return;
       }
 
-      if ((event.key === "q" || event.key === "Q") && !event.ctrlKey && !event.metaKey) {
+      if ((event.key === "q" || event.key === "Q") && !event.ctrlKey && !event.metaKey && !event.shiftKey) {
         event.preventDefault();
         setIsQuickAddOpen(true);
+      }
+
+      if ((event.key === "a" || event.key === "A") && (event.shiftKey || event.ctrlKey)) {
+        event.preventDefault();
+        window.dispatchEvent(new CustomEvent("openAiQuickAdd"));
       }
     }
 

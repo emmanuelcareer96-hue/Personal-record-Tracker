@@ -66,14 +66,22 @@ export function Sidebar({
       {/* Workspace Switcher */}
       <WorkspaceSwitcher />
 
-      {/* Quick Add Button */}
-      <div className="px-3 mb-4">
+      {/* Quick Add Buttons */}
+      <div className="px-3 mb-4 space-y-2">
         <button
           onClick={onOpenQuickAdd}
-          className="flex items-center justify-center gap-2 w-full py-2 px-3 text-xs font-semibold rounded-lg bg-primary text-primary-foreground hover:bg-primary/90 transition-colors shadow-sm"
+          className="flex items-center justify-center gap-2 w-full py-2 px-3 text-xs font-semibold rounded-lg bg-primary text-primary-foreground hover:bg-primary/90 transition-colors shadow-xs cursor-pointer"
         >
           <PlusCircle className="w-4 h-4" />
           <span>Quick Log</span>
+        </button>
+        <button
+          onClick={() => window.dispatchEvent(new CustomEvent("openAiQuickAdd"))}
+          className="flex items-center justify-center gap-2 w-full py-2 px-3 text-xs font-semibold rounded-lg bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-500 hover:to-indigo-500 text-white transition-all shadow-xs cursor-pointer active:scale-95"
+          title="Natural language multi-record parser"
+        >
+          <Sparkles className="w-3.5 h-3.5 text-amber-300" />
+          <span>AI Quick-Add</span>
         </button>
       </div>
 
