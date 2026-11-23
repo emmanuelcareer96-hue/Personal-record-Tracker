@@ -8,6 +8,7 @@ import {
   CalendarRange,
   Calendar,
   ListTodo,
+  Target,
   Settings,
   Download,
   PlusCircle,
@@ -28,6 +29,7 @@ interface SidebarProps {
 
 const navItems = [
   { href: "/today", label: "Today", icon: CalendarDays },
+  { href: "/goals", label: "2027 Goals", icon: Target, isPremium: true },
   { href: "/week", label: "This Week", icon: CalendarRange },
   { href: "/month", label: "Monthly Heatmap", icon: Calendar },
   { href: "/records", label: "All Records", icon: ListTodo },
@@ -106,6 +108,11 @@ export function Sidebar({
             >
               <Icon className="w-4 h-4" />
               <span>{item.label}</span>
+              {"isPremium" in item && item.isPremium && (
+                <span className="ml-auto text-[9px] font-bold px-1.5 py-0.2 rounded bg-amber-500/15 text-amber-400 border border-amber-500/30">
+                  PRO
+                </span>
+              )}
             </Link>
           );
         })}

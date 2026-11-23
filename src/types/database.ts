@@ -32,6 +32,7 @@ export interface Database {
           billing_provider: BillingProvider;
           api_key: string | null;
           calendar_token: string | null;
+          role: "user" | "admin" | "owner";
           created_at: string;
           updated_at: string;
         };
@@ -51,6 +52,7 @@ export interface Database {
           billing_provider?: BillingProvider;
           api_key?: string | null;
           calendar_token?: string | null;
+          role?: "user" | "admin" | "owner";
           created_at?: string;
           updated_at?: string;
         };
@@ -70,6 +72,7 @@ export interface Database {
           billing_provider?: BillingProvider;
           api_key?: string | null;
           calendar_token?: string | null;
+          role?: "user" | "admin" | "owner";
           created_at?: string;
           updated_at?: string;
         };
@@ -403,6 +406,64 @@ export interface Database {
           entity_type?: string;
           entity_id?: string | null;
           details?: Json;
+          created_at?: string;
+        };
+      };
+      entitlements: {
+        Row: {
+          id: string;
+          user_id: string;
+          feature: string;
+          is_enabled: boolean;
+          granted_by: "system" | "stripe" | "owner_override" | "manual";
+          expires_at: string | null;
+          created_at: string;
+          updated_at: string;
+        };
+        Insert: {
+          id?: string;
+          user_id: string;
+          feature: string;
+          is_enabled?: boolean;
+          granted_by?: "system" | "stripe" | "owner_override" | "manual";
+          expires_at?: string | null;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Update: {
+          id?: string;
+          user_id?: string;
+          feature?: string;
+          is_enabled?: boolean;
+          granted_by?: "system" | "stripe" | "owner_override" | "manual";
+          expires_at?: string | null;
+          created_at?: string;
+          updated_at?: string;
+        };
+      };
+      audit_log: {
+        Row: {
+          id: string;
+          user_id: string | null;
+          action: string;
+          details: Json;
+          ip_address: string | null;
+          created_at: string;
+        };
+        Insert: {
+          id?: string;
+          user_id?: string | null;
+          action: string;
+          details?: Json;
+          ip_address?: string | null;
+          created_at?: string;
+        };
+        Update: {
+          id?: string;
+          user_id?: string | null;
+          action?: string;
+          details?: Json;
+          ip_address?: string | null;
           created_at?: string;
         };
       };

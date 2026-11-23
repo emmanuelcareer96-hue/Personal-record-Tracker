@@ -32,7 +32,8 @@ export async function updateSession(request: NextRequest) {
     pathname.startsWith("/pricing") ||
     pathname.startsWith("/terms") ||
     pathname.startsWith("/privacy") ||
-    pathname.startsWith("/features");
+    pathname.startsWith("/features") ||
+    pathname === "/goals/locked";
 
   const isAuthRoute =
     pathname.startsWith("/login") ||

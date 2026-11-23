@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { CalendarDays, CalendarRange, Calendar, Plus, MoreHorizontal } from "lucide-react";
+import { CalendarDays, Calendar, Plus, MoreHorizontal, Target } from "lucide-react";
 import { clsx } from "clsx";
 import { twMerge } from "tailwind-merge";
 
@@ -38,19 +38,19 @@ export function MobileNav({ onOpenQuickAdd }: MobileNavProps) {
       </Link>
 
       <Link
-        href="/week"
+        href="/goals"
         prefetch={true}
         className={twMerge(
           clsx(
             "flex flex-col items-center justify-center gap-1 w-14 py-1 text-[10px] font-medium transition-colors",
-            pathname === "/week"
-              ? "text-foreground font-semibold"
+            pathname.startsWith("/goals")
+              ? "text-amber-400 font-semibold"
               : "text-muted-foreground hover:text-foreground"
           )
         )}
       >
-        <CalendarRange className="h-5 w-5" />
-        <span>Week</span>
+        <Target className="h-5 w-5" />
+        <span>Goals</span>
       </Link>
 
       {/* Prominent Quick-Add trigger button */}
