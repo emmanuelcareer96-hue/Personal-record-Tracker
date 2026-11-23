@@ -5,8 +5,8 @@ import {
   CalendarCheck,
   Target,
   Sparkles,
-  CheckCircle,
 } from "lucide-react";
+import { TodayCommandScreen } from "@/components/goals/today/today-command-screen";
 
 export const metadata = {
   title: "2027 Goals Command Center — Today Command Screen",
@@ -14,7 +14,8 @@ export const metadata = {
 };
 
 export default async function GoalsRootPage() {
-  const { role } = await requireGoalsEntitlement();
+  const { user, role } = await requireGoalsEntitlement();
+  if (!user) return null;
 
   return (
     <div className="flex-1 p-4 md:p-8 max-w-7xl mx-auto space-y-6">
@@ -63,45 +64,8 @@ export default async function GoalsRootPage() {
         </div>
       </div>
 
-      {/* Hero Overview Card */}
-      <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
-        <div className="p-5 rounded-xl border border-border bg-card/60 space-y-1">
-          <span className="text-xs font-medium text-muted-foreground uppercase tracking-wider">Prospecting Activity</span>
-          <div className="text-2xl font-black text-foreground">0 / 2,214</div>
-          <p className="text-xs text-muted-foreground">54 in Jan • 14/wk • 2/day</p>
-        </div>
-        <div className="p-5 rounded-xl border border-border bg-card/60 space-y-1">
-          <span className="text-xs font-medium text-muted-foreground uppercase tracking-wider">Teams Built</span>
-          <div className="text-2xl font-black text-foreground">0 / 41</div>
-          <p className="text-xs text-muted-foreground">738 downlines • 1 in Jan</p>
-        </div>
-        <div className="p-5 rounded-xl border border-border bg-card/60 space-y-1">
-          <span className="text-xs font-medium text-muted-foreground uppercase tracking-wider">Financial Goal</span>
-          <div className="text-2xl font-black text-foreground">$0 / $70,500</div>
-          <p className="text-xs text-muted-foreground">$2,000 target in Jan</p>
-        </div>
-        <div className="p-5 rounded-xl border border-border bg-card/60 space-y-1">
-          <span className="text-xs font-medium text-muted-foreground uppercase tracking-wider">Bible & Prayer</span>
-          <div className="text-2xl font-black text-foreground">0 / 1,189 ch</div>
-          <p className="text-xs text-muted-foreground">0 / 365 prayer hours</p>
-        </div>
-      </div>
-
-      {/* Milestone 1 Ready Banner */}
-      <div className="p-6 rounded-xl border border-emerald-500/20 bg-emerald-500/5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
-        <div className="space-y-1">
-          <div className="flex items-center gap-2 text-sm font-bold text-emerald-400">
-            <CheckCircle className="w-4 h-4" />
-            <span>Milestone 1 Verified: Security & Entitlement Architecture Active</span>
-          </div>
-          <p className="text-xs text-muted-foreground">
-            Server-side RLS enforcement, PostgreSQL entitlement evaluation function, and owner promotion scripts are now active.
-          </p>
-        </div>
-        <span className="px-3 py-1 rounded-full bg-emerald-500/10 text-emerald-400 text-xs font-semibold border border-emerald-500/20">
-          Entitlement Verified
-        </span>
-      </div>
+      {/* Main Today Command Screen Engine */}
+      <TodayCommandScreen userId={user.id} userRole={role} />
     </div>
   );
 }
