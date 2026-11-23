@@ -7,6 +7,7 @@ import { MetricCounters } from "./metric-counters";
 import { CurrentTaskBanner } from "./current-task-banner";
 import { TimelineList } from "./timeline-list";
 import { SkipReasonModal } from "./skip-reason-modal";
+import { CarryoverBanner, CarryoverItem, RiskAlertItem } from "./carryover-banner";
 import { goalsDb, LocalOccurrence } from "@/lib/goals/sync/db";
 import {
   queueProgressEvent,
@@ -24,6 +25,8 @@ interface TodayCommandScreenProps {
 export function TodayCommandScreen({ userId, userRole: _userRole }: TodayCommandScreenProps) {
   const [selectedDate, setSelectedDate] = useState<string>(() => getLocalDateString());
   const [occurrences, setOccurrences] = useState<LocalOccurrence[]>([]);
+  const [carryovers, setCarryovers] = useState<CarryoverItem[]>([]);
+  const [alerts, setAlerts] = useState<RiskAlertItem[]>([]);
   const [loading, setLoading] = useState<boolean>(true);
   const [isOnline, setIsOnline] = useState<boolean>(true);
   const [pendingSyncCount, setPendingSyncCount] = useState<number>(0);
@@ -98,6 +101,14 @@ export function TodayCommandScreen({ userId, userRole: _userRole }: TodayCommand
             if (goalsDb && serverOccurrences.length > 0) {
               await goalsDb.occurrences.bulkPut(serverOccurrences);
             }
+          }
+
+          // Fetch carryovers & risk alerts
+          const carryRes = await fetch(`/api/goals/carryovers?date=${dateStr}`);
+          if (carryRes.ok) {
+            const carryData = await carryRes.json();
+            setCarryovers(carryData.carryovers || []);
+            setAlerts(carryData.alerts || []);
           }
         } catch (error) {
           console.warn("Server fetch failed, running on local cache:", error);
@@ -383,6 +394,19 @@ export function TodayCommandScreen({ userId, userRole: _userRole }: TodayCommand
     await refreshOutboxCount();
   };
 
+  const handleDismissAlert = async (alertId: string) => {
+    setAlerts((prev) => prev.filter((a) => a.id !== alertId));
+    try {
+      await fetch("/api/goals/carryovers", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ alertId }),
+      });
+    } catch (e) {
+      console.warn("Failed to dismiss alert:", e);
+    }
+  };
+
   return (
     <div className="space-y-6">
       {/* 1. Header with Live Clock & Date Switcher */}
@@ -391,6 +415,13 @@ export function TodayCommandScreen({ userId, userRole: _userRole }: TodayCommand
         onDateChange={setSelectedDate}
         isOnline={isOnline}
         pendingSyncCount={pendingSyncCount}
+      />
+
+      {/* 1b. Active Carry-Overs & Risk Rule Alerts */}
+      <CarryoverBanner
+        carryovers={carryovers}
+        alerts={alerts}
+        onDismissAlert={handleDismissAlert}
       />
 
       {/* 2. Hero Progress Rings */}

@@ -896,6 +896,97 @@ export interface Database {
           synced_at?: string;
         };
       };
+      carryovers: {
+        Row: {
+          id: string;
+          user_id: string;
+          plan_id: string | null;
+          origin_occurrence_id: string;
+          target_date: string;
+          goal_type: "cumulative_quantity" | "time_slot" | "binary_habit" | "milestone";
+          metric_category: string;
+          amount: number;
+          consecutive_days: number;
+          reason: string | null;
+          is_resolved: boolean;
+          resolved_at: string | null;
+          created_at: string;
+          updated_at: string;
+        };
+        Insert: {
+          id?: string;
+          user_id: string;
+          plan_id?: string | null;
+          origin_occurrence_id: string;
+          target_date: string;
+          goal_type: "cumulative_quantity" | "time_slot" | "binary_habit" | "milestone";
+          metric_category: string;
+          amount: number;
+          consecutive_days?: number;
+          reason?: string | null;
+          is_resolved?: boolean;
+          resolved_at?: string | null;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Update: {
+          id?: string;
+          user_id?: string;
+          plan_id?: string | null;
+          origin_occurrence_id?: string;
+          target_date?: string;
+          goal_type?: "cumulative_quantity" | "time_slot" | "binary_habit" | "milestone";
+          metric_category?: string;
+          amount?: number;
+          consecutive_days?: number;
+          reason?: string | null;
+          is_resolved?: boolean;
+          resolved_at?: string | null;
+          created_at?: string;
+          updated_at?: string;
+        };
+      };
+      risk_alerts: {
+        Row: {
+          id: string;
+          user_id: string;
+          plan_id: string | null;
+          alert_type: "snowball_backlog" | "pacing_catchup" | "burnout_warning" | "lagging_team" | "milestone_at_risk";
+          severity: "info" | "warning" | "critical";
+          title: string;
+          message: string;
+          metadata: Json;
+          is_dismissed: boolean;
+          dismissed_at: string | null;
+          created_at: string;
+        };
+        Insert: {
+          id?: string;
+          user_id: string;
+          plan_id?: string | null;
+          alert_type: "snowball_backlog" | "pacing_catchup" | "burnout_warning" | "lagging_team" | "milestone_at_risk";
+          severity?: "info" | "warning" | "critical";
+          title: string;
+          message: string;
+          metadata?: Json;
+          is_dismissed?: boolean;
+          dismissed_at?: string | null;
+          created_at?: string;
+        };
+        Update: {
+          id?: string;
+          user_id?: string;
+          plan_id?: string | null;
+          alert_type?: "snowball_backlog" | "pacing_catchup" | "burnout_warning" | "lagging_team" | "milestone_at_risk";
+          severity?: "info" | "warning" | "critical";
+          title?: string;
+          message?: string;
+          metadata?: Json;
+          is_dismissed?: boolean;
+          dismissed_at?: string | null;
+          created_at?: string;
+        };
+      };
     };
   };
 }
