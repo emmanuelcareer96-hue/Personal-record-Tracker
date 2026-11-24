@@ -5,8 +5,10 @@ import {
   CalendarCheck,
   Target,
   Sparkles,
+  Bell,
 } from "lucide-react";
 import { TodayCommandScreen } from "@/components/goals/today/today-command-screen";
+import { NotificationAlarmProvider } from "@/components/goals/notifications/notification-alarm-provider";
 
 export const metadata = {
   title: "2027 Goals Command Center — Today Command Screen",
@@ -61,11 +63,20 @@ export default async function GoalsRootPage() {
             <CalendarCheck className="w-3.5 h-3.5 text-blue-400" />
             <span>Timetable</span>
           </Link>
+          <Link
+            href="/goals/alarms"
+            className="px-3 py-1.5 rounded-lg border border-border bg-card hover:bg-muted text-xs font-medium text-foreground transition flex items-center gap-1.5"
+          >
+            <Bell className="w-3.5 h-3.5 text-amber-400" />
+            <span>Alarms & Voice</span>
+          </Link>
         </div>
       </div>
 
-      {/* Main Today Command Screen Engine */}
-      <TodayCommandScreen userId={user.id} userRole={role} />
+      {/* Main Today Command Screen Engine wrapped with Alarm Provider */}
+      <NotificationAlarmProvider>
+        <TodayCommandScreen userId={user.id} userRole={role} />
+      </NotificationAlarmProvider>
     </div>
   );
 }

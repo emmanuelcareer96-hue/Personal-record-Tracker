@@ -987,6 +987,155 @@ export interface Database {
           created_at?: string;
         };
       };
+      notification_schedule: {
+        Row: {
+          id: string;
+          user_id: string;
+          occurrence_id: string | null;
+          channel: "in_app" | "web_push" | "native_push" | "email" | "sms" | "whatsapp" | "telegram";
+          scheduled_for: string;
+          alert_tier: "pre_alert" | "start_alert" | "nudge" | "strong_alarm" | "end_of_day_missed";
+          payload: Json;
+          status: "pending" | "dispatched" | "canceled" | "failed";
+          canceled_at: string | null;
+          created_at: string;
+        };
+        Insert: {
+          id?: string;
+          user_id: string;
+          occurrence_id?: string | null;
+          channel: "in_app" | "web_push" | "native_push" | "email" | "sms" | "whatsapp" | "telegram";
+          scheduled_for: string;
+          alert_tier: "pre_alert" | "start_alert" | "nudge" | "strong_alarm" | "end_of_day_missed";
+          payload: Json;
+          status?: "pending" | "dispatched" | "canceled" | "failed";
+          canceled_at?: string | null;
+          created_at?: string;
+        };
+        Update: {
+          id?: string;
+          user_id?: string;
+          occurrence_id?: string | null;
+          channel?: "in_app" | "web_push" | "native_push" | "email" | "sms" | "whatsapp" | "telegram";
+          scheduled_for?: string;
+          alert_tier?: "pre_alert" | "start_alert" | "nudge" | "strong_alarm" | "end_of_day_missed";
+          payload?: Json;
+          status?: "pending" | "dispatched" | "canceled" | "failed";
+          canceled_at?: string | null;
+          created_at?: string;
+        };
+      };
+      notification_log: {
+        Row: {
+          id: string;
+          schedule_id: string | null;
+          user_id: string;
+          channel: string;
+          provider_message_id: string | null;
+          status: "delivered" | "failed" | "bounced";
+          attempt_count: number;
+          error_message: string | null;
+          dispatched_at: string;
+        };
+        Insert: {
+          id?: string;
+          schedule_id?: string | null;
+          user_id: string;
+          channel: string;
+          provider_message_id?: string | null;
+          status: "delivered" | "failed" | "bounced";
+          attempt_count?: number;
+          error_message?: string | null;
+          dispatched_at?: string;
+        };
+        Update: {
+          id?: string;
+          schedule_id?: string | null;
+          user_id?: string;
+          channel?: string;
+          provider_message_id?: string | null;
+          status?: "delivered" | "failed" | "bounced";
+          attempt_count?: number;
+          error_message?: string | null;
+          dispatched_at?: string;
+        };
+      };
+      push_subscriptions: {
+        Row: {
+          id: string;
+          user_id: string;
+          endpoint: string;
+          p256dh: string;
+          auth: string;
+          user_agent: string | null;
+          is_active: boolean;
+          created_at: string;
+          updated_at: string;
+        };
+        Insert: {
+          id?: string;
+          user_id: string;
+          endpoint: string;
+          p256dh: string;
+          auth: string;
+          user_agent?: string | null;
+          is_active?: boolean;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Update: {
+          id?: string;
+          user_id?: string;
+          endpoint?: string;
+          p256dh?: string;
+          auth?: string;
+          user_agent?: string | null;
+          is_active?: boolean;
+          created_at?: string;
+          updated_at?: string;
+        };
+      };
+      notification_preferences: {
+        Row: {
+          user_id: string;
+          sound_enabled: boolean;
+          voice_enabled: boolean;
+          voice_pitch: number;
+          voice_rate: number;
+          voice_name: string | null;
+          pre_alert_offset_minutes: number;
+          nudge_offset_minutes: number;
+          strong_alarm_offset_minutes: number;
+          created_at: string;
+          updated_at: string;
+        };
+        Insert: {
+          user_id: string;
+          sound_enabled?: boolean;
+          voice_enabled?: boolean;
+          voice_pitch?: number;
+          voice_rate?: number;
+          voice_name?: string | null;
+          pre_alert_offset_minutes?: number;
+          nudge_offset_minutes?: number;
+          strong_alarm_offset_minutes?: number;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Update: {
+          user_id?: string;
+          sound_enabled?: boolean;
+          voice_enabled?: boolean;
+          voice_pitch?: number;
+          voice_rate?: number;
+          voice_name?: string | null;
+          pre_alert_offset_minutes?: number;
+          nudge_offset_minutes?: number;
+          strong_alarm_offset_minutes?: number;
+          created_at?: string;
+          updated_at?: string;
+        };
+      };
     };
   };
 }
