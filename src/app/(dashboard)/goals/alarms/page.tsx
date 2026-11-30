@@ -10,10 +10,13 @@ import {
   CheckCircle2,
   Play,
   Sliders,
+  Send,
+  Smartphone,
 } from "lucide-react";
 import { audioSynth } from "@/lib/goals/audio/synth";
 import { speechEngine } from "@/lib/goals/audio/speech";
 import { GoalsNav } from "@/components/goals/goals-nav";
+import { scheduleExactNativeAlarm, getNativePlatform } from "@/lib/goals/native/capacitor-bridge";
 
 export default function AlarmsReliabilityPage() {
   const [permission, setPermission] = useState<string>("default");
@@ -26,6 +29,24 @@ export default function AlarmsReliabilityPage() {
   );
   const [isSpeaking, setIsSpeaking] = useState<boolean>(false);
   const [stopAlarmFn, setStopAlarmFn] = useState<(() => void) | null>(null);
+
+  // Remote Escalation & Native Bridge state
+  const [escalationEmail, setEscalationEmail] = useState<string>("");
+  const [telegramChatId, setTelegramChatId] = useState<string>("");
+  const [escalationFeedback, setEscalationFeedback] = useState<string | null>(null);
+  const [nativeStatus, setNativeStatus] = useState<string | null>(null);
+
+  useEffect(() => {
+    fetch("/api/goals/escalation")
+      .then((r) => (r.ok ? r.json() : null))
+      .then((d) => {
+        if (d?.escalation) {
+          setEscalationEmail(d.escalation.escalation_email || "");
+          setTelegramChatId(d.escalation.telegram_chat_id || "");
+        }
+      })
+      .catch(() => {});
+  }, []);
 
   useEffect(() => {
     if (typeof window !== "undefined" && "Notification" in window) {
@@ -301,6 +322,138 @@ export default function AlarmsReliabilityPage() {
             rows={2}
             className="w-full px-3 py-2 text-xs rounded-xl border border-border bg-background text-foreground focus:outline-none focus:ring-2 focus:ring-indigo-500/50"
           />
+        </div>
+      </div>
+
+      {/* Remote Escalation Channels & Native Capacitor Bridge */}
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <div className="p-6 rounded-2xl border border-border bg-card/40 space-y-4">
+          <div className="flex items-center gap-2 text-rose-400 font-bold text-sm uppercase tracking-wider">
+            <Send className="w-4 h-4" />
+            <span>4. Remote Escalation (+45m Email / +60m Telegram)</span>
+          </div>
+          <p className="text-xs text-muted-foreground">
+            When a Strong Alarm is ignored for 45 minutes, an urgent email fires via Resend. At 60 minutes, a direct Telegram Bot alert fires.
+          </p>
+
+          <div className="space-y-3">
+            <div className="space-y-1">
+              <label className="text-xs font-medium text-foreground">Escalation Email (+45m)</label>
+              <input
+                type="email"
+                value={escalationEmail}
+                onChange={(e) => setEscalationEmail(e.target.value)}
+                placeholder="emmanuelcareer96@gmail.com"
+                className="w-full px-3 py-2 text-xs rounded-xl border border-border bg-background text-foreground"
+              />
+            </div>
+
+            <div className="space-y-1">
+              <label className="text-xs font-medium text-foreground">Telegram Chat ID (+60m)</label>
+              <input
+                type="text"
+                value={telegramChatId}
+                onChange={(e) => setTelegramChatId(e.target.value)}
+                placeholder="e.g. 123456789"
+                className="w-full px-3 py-2 text-xs rounded-xl border border-border bg-background text-foreground"
+              />
+            </div>
+
+            <div className="flex flex-wrap gap-2">
+              <button
+                onClick={async () => {
+                  const res = await fetch("/api/goals/escalation", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({
+                      action: "save_settings",
+                      escalation_email: escalationEmail,
+                      telegram_chat_id: telegramChatId,
+                    }),
+                  });
+                  setEscalationFeedback(res.ok ? "Settings saved!" : "Failed to save.");
+                }}
+                className="px-3 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold"
+              >
+                Save Contacts
+              </button>
+              <button
+                onClick={async () => {
+                  const res = await fetch("/api/goals/escalation", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ action: "test_email", escalation_email: escalationEmail }),
+                  });
+                  const j = await res.json();
+                  setEscalationFeedback(
+                    j.result?.simulated
+                      ? "Email simulation logged (set RESEND_API_KEY for live send)."
+                      : j.success
+                      ? "Live Resend escalation email dispatched!"
+                      : `Email failed: ${j.result?.errorMessage}`
+                  );
+                }}
+                className="px-3 py-2 rounded-xl border border-border bg-background hover:bg-muted text-xs font-semibold"
+              >
+                Test +45m Email
+              </button>
+              <button
+                onClick={async () => {
+                  const res = await fetch("/api/goals/escalation", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ action: "test_telegram", telegram_chat_id: telegramChatId }),
+                  });
+                  const j = await res.json();
+                  setEscalationFeedback(
+                    j.result?.simulated
+                      ? "Telegram simulation logged (set TELEGRAM_BOT_TOKEN for live send)."
+                      : j.success
+                      ? "Live Telegram alert delivered!"
+                      : `Telegram failed: ${j.result?.errorMessage}`
+                  );
+                }}
+                className="px-3 py-2 rounded-xl border border-border bg-background hover:bg-muted text-xs font-semibold"
+              >
+                Test +60m Telegram
+              </button>
+            </div>
+
+            {escalationFeedback && (
+              <p className="text-xs font-medium text-emerald-400">{escalationFeedback}</p>
+            )}
+          </div>
+        </div>
+
+        {/* Native Capacitor Exact Alarm Bridge */}
+        <div className="p-6 rounded-2xl border border-border bg-card/40 space-y-4">
+          <div className="flex items-center gap-2 text-cyan-400 font-bold text-sm uppercase tracking-wider">
+            <Smartphone className="w-4 h-4" />
+            <span>5. Native Capacitor Exact Alarm Bridge</span>
+          </div>
+          <p className="text-xs text-muted-foreground leading-relaxed">
+            When packaged via <code className="text-foreground">capacitor.config.ts</code> for Android/iOS, alarms schedule directly on the OS alarm manager (<code className="text-foreground">SCHEDULE_EXACT_ALARM</code>) so they wake the device even when the app is closed.
+          </p>
+          <div className="p-3 rounded-xl bg-background/60 border border-border text-xs">
+            Detected Runtime:{" "}
+            <strong className="text-cyan-400 uppercase">{getNativePlatform()}</strong>
+          </div>
+          <button
+            onClick={async () => {
+              const res = await scheduleExactNativeAlarm({
+                title: "Morning Prayer (Exact Alarm Test)",
+                body: "Testing Capacitor exact alarm bridge.",
+                triggerAtIso: new Date(Date.now() + 5000).toISOString(),
+              });
+              setNativeStatus(res.message);
+            }}
+            className="px-4 py-2 rounded-xl bg-cyan-600/20 hover:bg-cyan-600/30 border border-cyan-500/30 text-cyan-300 text-xs font-bold"
+          >
+            Check Native Alarm Bridge
+          </button>
+          {nativeStatus && (
+            <p className="text-xs text-muted-foreground">{nativeStatus}</p>
+          )}
         </div>
       </div>
     </div>
