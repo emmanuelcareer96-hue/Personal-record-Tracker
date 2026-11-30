@@ -12,6 +12,7 @@ import {
   Gift,
   CalendarDays,
   Bell,
+  FileCheck2,
 } from "lucide-react";
 
 const NAV_ITEMS = [
@@ -22,6 +23,7 @@ const NAV_ITEMS = [
   { href: "/goals/health", label: "Health", icon: HeartPulse },
   { href: "/goals/material", label: "Material & Event", icon: Gift },
   { href: "/goals/calendar", label: "Calendar", icon: CalendarDays },
+  { href: "/goals/reviews", label: "Reviews & Reports", icon: FileCheck2 },
   { href: "/goals/alarms", label: "Alarms", icon: Bell },
 ];
 
