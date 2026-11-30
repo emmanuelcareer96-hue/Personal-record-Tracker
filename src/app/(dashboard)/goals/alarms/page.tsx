@@ -13,6 +13,7 @@ import {
 } from "lucide-react";
 import { audioSynth } from "@/lib/goals/audio/synth";
 import { speechEngine } from "@/lib/goals/audio/speech";
+import { GoalsNav } from "@/components/goals/goals-nav";
 
 export default function AlarmsReliabilityPage() {
   const [permission, setPermission] = useState<string>("default");
@@ -101,6 +102,8 @@ export default function AlarmsReliabilityPage() {
           View Today Timetable
         </Link>
       </div>
+
+      <GoalsNav />
 
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
         {/* 1. System Notification Permission */}
