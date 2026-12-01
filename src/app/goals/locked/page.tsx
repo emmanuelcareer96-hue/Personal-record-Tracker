@@ -52,7 +52,7 @@ const featureList = [
 
 export default function GoalsLockedPage() {
   return (
-    <div className="flex-1 p-4 md:p-8 max-w-5xl mx-auto space-y-8">
+    <div className="min-h-screen bg-background flex-1 p-4 md:p-8 max-w-5xl mx-auto space-y-8">
       {/* Hero Banner */}
       <div className="relative overflow-hidden rounded-2xl border border-amber-500/30 bg-gradient-to-br from-amber-500/10 via-card to-background p-6 md:p-10 shadow-2xl">
         <div className="flex items-center gap-2 px-3 py-1 rounded-full bg-amber-500/20 text-amber-300 text-xs font-semibold w-fit mb-4 border border-amber-500/30">

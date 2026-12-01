@@ -139,7 +139,10 @@ cp .env.example .env.local
 | `CRON_SECRET` | **Yes** | Secret token required to trigger `/api/cron/rollups` and `/api/cron/digest`. |
 | `RESEND_API_KEY` | Optional | Resend API key (`re_...`). If omitted or set to dummy, the app runs in email simulation mode. |
 | `RESEND_FROM_EMAIL` | Optional | Verified sender address (e.g. `Personal Records <digest@yourdomain.com>`). |
-| `NEXT_PUBLIC_APP_URL` | **Yes** | Root URL of the app (e.g. `http://localhost:3000` or `https://your-app.vercel.app`). |
+| `OWNER_EMAIL` | Optional | Owner email used by `scripts/promote-owner.ts` to grant permanent `owner` role (never hardcode passwords). |
+| `TELEGRAM_BOT_TOKEN` | Optional | Telegram Bot token for +60m remote escalation alerts (simulation fallback if unset). |
+| `TELEGRAM_CHAT_ID` | Optional | Default Telegram chat ID for escalation notifications. |
+| `NEXT_PUBLIC_APP_URL` | **Yes** | Root URL of the app (e.g. `http://localhost:3030` locally or `https://your-app.vercel.app`). |
 
 ---
 
@@ -261,10 +264,31 @@ Run the SQL verification script in your Supabase SQL Editor:
 ```
 
 ### 4. Next.js Production Build
-Ensures all 25 application routes and server components compile cleanly with zero TypeScript errors:
+Ensures all application routes and server components compile cleanly with zero TypeScript errors:
 ```bash
 npm run build
 ```
+
+---
+
+## 2027 Goals Command Center (Premium Module)
+
+- **Gating & Entitlements**: Server-side evaluation via `public.has_entitlement(user_id, 'goals_command_center')` and RLS policies across all 29 module tables. Owner role bypasses billing cleanly without synthetic payments (`scripts/promote-owner.ts` reads `OWNER_EMAIL` from env).
+- **Routes**:
+  - `/goals` — Today Command Screen (Live `Africa/Lagos` clock, progress rings, one-tap counters, live timetable, Dexie offline-first outbox sync, carry-over & risk banners).
+  - `/goals/business` — 2,214 Pure Activity Prospecting Pipeline, 41-Team Tree (738 downlines), and 12-Month Rank Ladder.
+  - `/goals/finance` — $70,500 Income Tracker with 10% automated savings reserve ($7,050 goal) and variance projection.
+  - `/goals/spiritual` — 66-Book Interactive Bible Grid (1,189 chapters, Oct 25 finish forecast), 1-Hour Daily Prayer, and 4 Books log.
+  - `/goals/health` — Semi-annual checkups (28 Feb / 31 Aug) & daily sleep/water/exercise tracker.
+  - `/goals/material` — 8 Material Milestones & *"Shaping the Future of Young Minds"* November Event Planner.
+  - `/goals/calendar` — 52-Week 2027 Roadmap & `.ics` calendar feed export.
+  - `/goals/reviews` — Multi-cadence Review Wizard & Owner-approved Sponsor/Upline Accountability Reports (`/goals/share/[token]`).
+  - `/goals/insights` — Daily Consistency Heatmap, Streaks, and Time-of-Day productivity breakdown.
+  - `/goals/builder` — Commercial Custom Annual Plan Builder for paying subscribers.
+  - `/goals/alarms` — Web Audio harmonic synthesizer, Web Speech voice-over diagnostics, Remote Escalation (+45m Email / +60m Telegram), and Native Capacitor Bridge (`capacitor.config.ts`).
+  - `/goals/admin` — Owner-only telemetry dashboard for notification delivery rates and security audit logs.
+
+See [`TESTING.md`](./TESTING.md) for complete verification instructions.
 
 ---
 

@@ -175,3 +175,37 @@
 
 ### AC-8: Independent Deployment from README
 - The documentation in [`README.md`](./README.md) details exact prerequisites, dependency installation, database migration execution order, environment variable configuration, and step-by-step Vercel + Supabase deployment instructions. A new developer can deploy the application in under 10 minutes without guessing or reading code.
+
+---
+
+## 2027 Goals Command Center — Milestone 10 Hardening & Verification
+
+### 1. Vitest Unit, Calculation & Static Security Audits
+```bash
+npx vitest run --pool=threads
+```
+Includes:
+- `tests/unit/goals/entitlements.test.ts` (server-side gating & owner bypass)
+- `tests/unit/goals/52-week-tracker.test.ts` & `plan-generator.test.ts` (52-week math & master seed)
+- `tests/unit/goals/occurrences.test.ts` (timezone UTC+1 conversions & weekday/Friday/weekend rules)
+- `tests/unit/goals/carryover.test.ts` (4 carry-over types, 5-day snowball, +20% rule, burnout rule)
+- `tests/unit/goals/notifications.test.ts` & `escalation.test.ts` (4-tier alarms & +45m/+60m escalations)
+- `tests/unit/goals/domain-trackers.test.ts` & `reviews.test.ts` (1,189 Bible chapters, $70,500 income, uplines)
+- `tests/unit/goals/insights-and-builder.test.ts` & `security-audit.test.ts` (streaks, custom templates, zero-secret & RLS audit)
+
+### 2. PostgreSQL Live RLS Audit (`scripts/audit-goals-rls.mjs`)
+Verifies `ENABLE ROW LEVEL SECURITY` across all 29 module tables and tests cross-tenant isolation:
+```bash
+node --env-file=.env.local scripts/audit-goals-rls.mjs
+```
+
+### 3. Playwright E2E Goals Suite (`tests/e2e/goals/command-center.spec.ts`)
+Runs against local server on port `3030`:
+```bash
+npx playwright test tests/e2e/goals/command-center.spec.ts
+```
+
+### 4. Operational Playbook
+- Promote owner safely (reads `OWNER_EMAIL` from `.env.local`): `node --env-file=.env.local scripts/promote-owner.mjs`
+- Seed 2027 Master Plan template: `npx tsx --env-file=.env.local scripts/seed-emmanuel-2027.ts`
+
