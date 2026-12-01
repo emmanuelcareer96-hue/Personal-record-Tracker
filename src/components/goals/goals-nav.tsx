@@ -13,6 +13,9 @@ import {
   CalendarDays,
   Bell,
   FileCheck2,
+  BarChart3,
+  Wand2,
+  ShieldCheck,
 } from "lucide-react";
 
 const NAV_ITEMS = [
@@ -23,8 +26,11 @@ const NAV_ITEMS = [
   { href: "/goals/health", label: "Health", icon: HeartPulse },
   { href: "/goals/material", label: "Material & Event", icon: Gift },
   { href: "/goals/calendar", label: "Calendar", icon: CalendarDays },
-  { href: "/goals/reviews", label: "Reviews & Reports", icon: FileCheck2 },
+  { href: "/goals/reviews", label: "Reviews", icon: FileCheck2 },
+  { href: "/goals/insights", label: "Insights", icon: BarChart3 },
+  { href: "/goals/builder", label: "Plan Builder", icon: Wand2 },
   { href: "/goals/alarms", label: "Alarms", icon: Bell },
+  { href: "/goals/admin", label: "Admin", icon: ShieldCheck },
 ];
 
 export function GoalsNav() {
